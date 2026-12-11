@@ -17,8 +17,6 @@ backend first (see README.md), then, in this repo:
 """
 
 import logging
-import os
-from typing import Any, Literal
 
 import gradio as gr
 
