@@ -95,3 +95,11 @@ Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 ├── Dockerfile                    # Builds the combined image
 └── DEPLOYMENT.md                 # Combined deployment notes
 ```
+
+## Web Site URL - Live 
+
+- **AgriVibe (Production) :** <https://agrivibe.onrender.com/>
+  
+Copyright (c) 2026 D.K.C.N Gomes
+Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
+All rights reserved. No permission is granted to reuse or redistribute this work.

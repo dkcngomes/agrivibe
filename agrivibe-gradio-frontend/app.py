@@ -71,7 +71,7 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
         gr.Markdown(f"###### v {settings.DEPLOYMENT_VERSION}", elem_classes="app-version")
         gr.Markdown(page.farmer(settings.FARMER_NAME, settings.FARMER_ID), elem_classes="")
         gr.Markdown(
-            "#### Additional extensions.\n"
+            "#### Extensions.\n"
             
             "1. **Safety Net** — Protects PII (NIC/MOBILE) by redacting them in logs or records.Filters unsafe commands towards agents.\n"
             "2. **Ask First** — Verify your field and crop problem and save it before assessing.And you can continue such paused conversations\n\n"
