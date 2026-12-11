@@ -1,20 +1,25 @@
 import os
 from pathlib import Path
+from typing import LiteralString, cast
 
 import psycopg
+from psycopg import sql
 import pytest
-from dotenv import dotenv_values
 from fastapi.testclient import TestClient
+from agrivibe.dependencies import get_settings
 
 # Settings need both keys to exist. The fakes below mean neither is ever used.
 os.environ.setdefault("OPENAI_API_KEY", "test-key")
 os.environ.setdefault("PINECONE_API_KEY", "test-key")
 os.environ.setdefault("DATABASE_URL", "postgresql://test:test@localhost/test")
 
-TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or dotenv_values(".env").get("TEST_DATABASE_URL")
+settings = get_settings()
 
-if not TEST_DATABASE_URL:
-    TEST_DATABASE_URL = os.environ["DATABASE_URL"]
+TEST_DATABASE_URL = (
+    settings.test_database_url.get_secret_value()
+    if settings.test_database_url is not None
+    else "postgresql://test:test@localhost/test"
+)
 
 from agrivibe.core.database import SCHEMA
 from agrivibe.dependencies import get_knowledge_service
@@ -27,8 +32,9 @@ SAMPLES = Path(__file__).parent.parent / "samples"
 
 @pytest.fixture(scope="session", autouse=True)
 def test_database_schema():
+    assert TEST_DATABASE_URL is not None
     with psycopg.connect(TEST_DATABASE_URL) as conn:
-        conn.execute(SCHEMA, prepare=False)
+        conn.execute(sql.SQL(cast(LiteralString, SCHEMA)), prepare=False)
         conn.execute("DELETE FROM turns")
         conn.execute("DELETE FROM threads")
         conn.execute("DELETE FROM farmers")
