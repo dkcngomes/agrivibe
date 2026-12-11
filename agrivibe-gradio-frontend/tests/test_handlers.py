@@ -112,7 +112,10 @@ def test_answer_fills_the_chat_the_header_and_the_sidebar(fake, caplog):
     assert client.calls == [("chat", "Should I spray?", None)]  # no farmer id is ever sent
     assert thread_id == "thread-1" and turns == [REPLY]
     assert messages[0] == {"role": "user", "content": "Should I spray?"}
-    assert any(m["content"] == "Wait. Heavy rain is expected. [1]" for m in messages)  # the citation became [1]
+    assert any(
+        m["content"] == 'Wait. Heavy rain is expected. <span class="bracketed-text">[1]</span>'
+        for m in messages
+    )  # the citation became [1] and was marked for the UI's bracket styling
     assert "Used 1 source" in text(messages)
     assert "Should I spray?" in header and "SL-PADDY-SAT-FAIL" in header
     assert threads.value == "thread-1" and threads.choices[0] == ("Should I spray?", "thread-1")
