@@ -20,6 +20,7 @@ import argparse
 import asyncio
 import json
 import statistics
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -157,6 +158,8 @@ def print_table(summary: dict) -> None:
 
 
 async def main(args) -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     settings = get_settings()
     items = load_items(args.set)
     use_pinecone = pinecone_available(settings) and not args.no_pinecone
@@ -193,7 +196,7 @@ async def main(args) -> None:
     print_table(summary)
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / (args.out or "latest.json")
-    out.write_text(json.dumps(summary, indent=1, ensure_ascii=False))
+    out.write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"\nWrote {out.relative_to(Path.cwd()) if out.is_relative_to(Path.cwd()) else out}")
     if langfuse is not None:
         langfuse.flush()
