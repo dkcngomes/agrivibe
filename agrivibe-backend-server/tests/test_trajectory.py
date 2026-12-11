@@ -8,11 +8,24 @@ from itertools import pairwise
 
 from langchain_core.messages import AIMessage
 
+from agrivibe.service.chatting import extract_field, extract_problem, is_decision_question
+from evals.harness import load_items
 from tests.test_chat import calls, chat, use_orchestrator
 
 MINNERIYA = "SL-PADDY-MINNERIYA"
 EXPECTED = ["list_fields", "save_requirements", "ask_weather_agent", "ask_advisory_agent"]
 MAX_STEPS = 6  # orchestrator model calls for one decision question
+
+
+def test_smoke_decision_fixtures_include_field_and_problem():
+    decision_items = [
+        item for item in load_items("smoke")
+        if item.trajectory and is_decision_question(item.input)
+    ]
+
+    assert decision_items
+    assert all(extract_field(item.input) and extract_problem(item.input) for item in decision_items)
+
 
 FERTILISER_SCRIPT = {
     "orchestrator": [
