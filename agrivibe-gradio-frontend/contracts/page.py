@@ -37,7 +37,7 @@ def farmer(name: str, farmer_id: str) -> str:
 
 
 def offline_alert(api: str) -> str:
-    return f"⚠️ **The AgriVibe backend is not reachable** at `{api}`. Start it, then reload this page."
+    return f"🐉 **The AgriVibe backend dragon is waking up** at `{api}`. Give it up to 2.59 minutes to shake off its nap, then reload this page. Thanks for waiting!"
 
 
 def thread_choices(threads: list[ThreadSummary]) -> list[tuple[str, str]]:
