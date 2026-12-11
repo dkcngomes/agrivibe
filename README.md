@@ -19,6 +19,23 @@ communicate over HTTP. PostgreSQL and Pinecone remain external services.
   for backend and agent runs. Configure its public and secret keys to enable it;
   AgriVibe can run without Langfuse.
 
+## MCP data sources and geospatial standards
+
+The FieldSat MCP service uses these sources and standards to build field
+evidence:
+
+- [Open-Meteo Forecast API](https://api.open-meteo.com/v1/forecast) supplies
+  hourly precipitation and relative humidity history and forecasts for
+  registered fields.
+- [Copernicus Earth Observation](https://eu-space.europa.eu/earth-observation/copernicus)
+  provides the satellite data used by the MCP service. FieldSat requests
+  Sentinel-2 L2A statistics from Copernicus Data Space to report NDVI and data
+  quality for registered fields.
+- [Open Geospatial Consortium (OGC)](https://www.ogc.org/) develops open
+  geospatial standards. FieldSat uses the OGC WGS 84 / EPSG:4326 CRS identifier
+  when submitting field geometries to the Copernicus Statistics API; OGC is a
+  standards reference here, not a runtime data provider.
+
 ## Services
 
 | Service | Role | Project README |
