@@ -50,7 +50,7 @@ PY
 }
 
 cd /app/mcp
-/opt/mcp-venv/bin/fieldsat --demo --transport http --host 0.0.0.0 --port 8001 &
+/opt/mcp-venv/bin/fieldsat --transport http --host 0.0.0.0 --port 8001 &
 children+=("$!")
 wait_for_http "agrivibe-mcp-server" "http://127.0.0.1:8001/mcp" any-http
 

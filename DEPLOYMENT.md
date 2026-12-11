@@ -4,8 +4,8 @@ The root `compose.yaml` builds and runs FieldSat, the AgriVibe backend, and the
 Gradio frontend in one container. It starts them in that order and waits for
 each HTTP endpoint to respond before starting the next service.
 
-Before starting, put the backend settings in
-`agrivibe-backend-server/.env`. At minimum, the backend needs `OPENAI_API_KEY`,
+Before starting, put shared service settings in the root `.env` file. At minimum,
+the backend needs `OPENAI_API_KEY`,
 `PINECONE_API_KEY`, and `DATABASE_URL`. Start the stack from this directory:
 
 ```sh

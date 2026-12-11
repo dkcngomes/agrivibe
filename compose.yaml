@@ -5,10 +5,10 @@ services:
       dockerfile: Dockerfile
     image: agrivibe:local
     env_file:
-      - path: ./agrivibe-backend-server/.env
+      - path: ./.env
         required: false
     environment:
-      AGRIVIBE_MCP_DEMO: "1"
+      AGRIVIBE_MCP_DEMO: ${AGRIVIBE_MCP_DEMO:-1}
       FIELDSAT_URL: http://127.0.0.1:8001/mcp
       AGRIVIBE_API: http://127.0.0.1:8000
       GRADIO_SERVER_NAME: 0.0.0.0
