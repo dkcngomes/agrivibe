@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 children=()
+public_port="${PORT:-7860}"
 
 stop_children() {
   local pid
@@ -60,9 +61,10 @@ children+=("$!")
 wait_for_http "agrivibe-backend-server" "http://127.0.0.1:8000/health" 200
 
 cd /app/frontend
+export GRADIO_SERVER_PORT="$public_port"
 /opt/frontend-venv/bin/python app.py &
 children+=("$!")
-wait_for_http "agrivibe-gradio-frontend" "http://127.0.0.1:7860/" 200
+wait_for_http "agrivibe-gradio-frontend" "http://127.0.0.1:${public_port}/" 200
 
 echo "All AgriVibe services are ready."
 wait -n "${children[@]}"

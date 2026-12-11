@@ -42,5 +42,5 @@ COPY --from=build --chown=app:app /app/backend /app/backend
 COPY --from=build --chown=app:app /app/frontend /app/frontend
 COPY --chown=app:app docker/ /app/docker/
 USER app
-EXPOSE 8001 8000 7860
+EXPOSE 10000 8001 8000 7860
 ENTRYPOINT ["/bin/bash", "/app/docker/entrypoint.sh"]
