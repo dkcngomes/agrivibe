@@ -53,6 +53,7 @@ PY
 # Open the public Render port before the internal services. Render forwards a
 # web service to the first detected HTTP listener, so Gradio must bind first.
 cd /app/frontend
+export GRADIO_SERVER_NAME="0.0.0.0"
 export GRADIO_SERVER_PORT="$public_port"
 /opt/frontend-venv/bin/python app.py &
 children+=("$!")

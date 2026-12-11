@@ -5,8 +5,9 @@ Gradio frontend in one container. It starts the frontend first so Render can
 route its public port, then starts FieldSat and the backend, waiting for each
 HTTP endpoint before starting the dependent service.
 
-For Render, the container binds the Gradio frontend to Render's `PORT` (default
-10000), so the service URL opens the chat UI. Locally, it defaults to port 7860.
+For Render, the container binds the Gradio frontend to `0.0.0.0` on Render's
+`PORT` (default 10000), so the service URL opens the chat UI. Locally, it
+defaults to port 7860.
 
 Before starting, put shared service settings in the root `.env` file. At minimum,
 the backend needs `OPENAI_API_KEY`,
