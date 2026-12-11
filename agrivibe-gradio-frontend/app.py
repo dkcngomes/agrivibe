@@ -75,7 +75,7 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
             
             "1. **Safety Net** — Protects PII (NIC/MOBILE) by redacting them in logs or records.Filters unsafe commands towards agents.\n"
             "2. **Ask First** — Verify your field and crop problem and save it before assessing.And you can continue such paused conversations\n\n"
-            "D.K Nipuna Gomes © 2026\n\n",
+            "D.K Nipuna Gomes © 2026 STEM LINK\n\n",
             elem_classes="app-intro",
         )
 
