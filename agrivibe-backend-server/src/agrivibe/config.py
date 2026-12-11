@@ -27,6 +27,8 @@ class Settings(BaseSettings):
 
     # Postgres (a free Neon project is enough). Threads, farmer memory and each turn's evidence live here.
     database_url: SecretStr
+    test_database_url: SecretStr | None = None  # for pytest, if set in the test environment
+
 
     # The farmer this app acts for. Identity is decided here, on the server, never by the request:
     # see current_farmer in dependencies.py, the one place a real auth service would plug in.

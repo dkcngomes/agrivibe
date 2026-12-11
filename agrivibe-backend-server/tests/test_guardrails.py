@@ -32,7 +32,7 @@ def test_phone_number_is_redacted_before_the_model_sees_it(client, vector_store)
     assert "077 123 4567" not in sent
     assert "REDACTED" in sent
 
-
+# Extension Case - SafetyNet  - Check that phone numbers are redacted before being sent to the model
 def test_traces_never_store_a_phone_number():
     # The same rule is Langfuse's mask (core/tracing.py), applied to everything sent to Langfuse.
     data = {"input": "call +94 77 123 4567", "messages": [{"content": "or 0771234567"}]}
@@ -40,6 +40,15 @@ def test_traces_never_store_a_phone_number():
     masked = redact_personal_data(data) # Extension Case - SafetyNet
 
     assert masked == {"input": "call [REDACTED_PHONE]", "messages": [{"content": "or [REDACTED_PHONE]"}]}
+
+# Extension Case - SafetyNet  - Check that nic numbers are redacted before being sent to the model
+def test_traces_never_store_a_nic_number():
+    # The same rule is Langfuse's mask (core/tracing.py), applied to everything sent to Langfuse.
+    data = {"input": "Call 871750924V", "messages": [{"content": "or 871750924V"}]}
+
+    masked = redact_personal_data(data) # Extension Case - SafetyNet
+
+    assert masked == {"input": "Call [REDACTED_NIC]", "messages": [{"content": "or [REDACTED_NIC]"}]}
 
 
 def test_flagged_input_is_refused_before_any_model_call(client, vector_store):
