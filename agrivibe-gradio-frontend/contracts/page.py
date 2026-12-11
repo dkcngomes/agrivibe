@@ -37,7 +37,7 @@ def farmer(name: str, farmer_id: str) -> str:
 
 
 def offline_alert(api: str) -> str:
-    return f"**The AgriVibe backend is still waking up** at `{api}`. Please give it about 2.5 minutes to shake off its cold start, then reload this page. Thanks for waiting!"
+    return f"**The AgriVibe backend is still waking up** at `{api}`. Please give it about 02 minutes to shake off its cold start, then reload this page. Thanks for waiting!"
 
 
 def thread_choices(threads: list[ThreadSummary]) -> list[tuple[str, str]]:
