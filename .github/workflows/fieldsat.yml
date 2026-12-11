@@ -1,0 +1,41 @@
+name: FieldSat MCP
+
+on:
+  pull_request:
+    paths:
+      - "agrivibe-mcp-server/src/**"
+      - "agrivibe-mcp-server/tests/**"
+      - "agrivibe-mcp-server/scripts/**"
+      - "agrivibe-mcp-server/app.py"
+      - "agrivibe-mcp-server/pyproject.toml"
+      - "agrivibe-mcp-server/uv.lock"
+      - ".github/workflows/fieldsat.yml"
+  push:
+    branches: [main]
+    paths:
+      - "agrivibe-mcp-server/src/**"
+      - "agrivibe-mcp-server/tests/**"
+      - "agrivibe-mcp-server/scripts/**"
+      - "agrivibe-mcp-server/app.py"
+      - "agrivibe-mcp-server/pyproject.toml"
+      - "agrivibe-mcp-server/uv.lock"
+      - ".github/workflows/fieldsat.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agrivibe-mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check src tests scripts app.py
+      - run: uv run mypy
+      - run: uv run pytest
