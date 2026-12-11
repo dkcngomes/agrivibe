@@ -1,0 +1,20 @@
+services:
+  agrivibe:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agrivibe:local
+    env_file:
+      - path: ./agrivibe-backend-server/.env
+        required: false
+    environment:
+      AGRIVIBE_MCP_DEMO: "1"
+      FIELDSAT_URL: http://127.0.0.1:8001/mcp
+      AGRIVIBE_API: http://127.0.0.1:8000
+      GRADIO_SERVER_NAME: 0.0.0.0
+      GRADIO_SERVER_PORT: "7860"
+    ports:
+      - "8001:8001"
+      - "8000:8000"
+      - "7860:7860"
+    restart: unless-stopped
