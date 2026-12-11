@@ -70,7 +70,7 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
 
     with gr.Sidebar(width=280, elem_classes="app-sidebar"):
         gr.Markdown("# AgriVibe")
-        gr.Markdown("###### v 0.3.1", elem_classes="app-version")
+        gr.Markdown(f"###### v {settings.DEPLOYMENT_VERSION}", elem_classes="app-version")
         gr.Markdown(page.farmer(settings.FARMER_NAME, settings.FARMER_ID), elem_classes="")
         gr.Markdown(
             "#### Your field, understood.\n"
