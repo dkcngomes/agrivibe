@@ -247,6 +247,6 @@ tests/                 Unit and MCP integration tests
 ## Startup MCP inspertor Locally : npx @modelcontextprotocol/inspector uv run fieldsat
 ## Startup MCP SERVER Locally : uv run fieldsat --transport http --host 127.0.0.1 --port 8001
 
-- **Web app:** <https://agrivibe-gradio-frontend.onrender.com/>
-- **MCP server:** <https://agrivibe-mcp-server.onrender.com/mcp/>
-- **API backend:** <https://agrivibe-multi-agent-orchestrator.onrender.com/>
+## Web Site URL - Live 
+
+- **AgriVibe (Production) :** <https://agrivibe.onrender.com/>

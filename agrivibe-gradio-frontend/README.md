@@ -168,8 +168,6 @@ uvx ruff check .
 
 CI runs both on every pull request.
 
-## Live services
+## Web Site URL - Live 
 
-- **Web app:** <https://agrivibe-gradio-frontend.onrender.com/>
-- **MCP server:** <https://agrivibe-mcp-server.onrender.com/mcp/>
-- **API backend:** <https://agrivibe-multi-agent-orchestrator.onrender.com/>
+- **AgriVibe (Production) :** <https://agrivibe.onrender.com/>
