@@ -71,12 +71,13 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
         gr.Markdown(f"###### v {settings.DEPLOYMENT_VERSION}", elem_classes="app-version")
         gr.Markdown(page.farmer(settings.FARMER_NAME, settings.FARMER_ID), elem_classes="")
         gr.Markdown(
-            "#### Your field, understood.\n"
-            "AgriVibe helps you explore crop health, explore field decisions "
-            "using satellite observations and agricultural guidance of your registered farming fields.  \n"
-            "D.K Nipuna Gomes © 2026",
+            "#### Additional extensions.\n"
+            
+            "1. **Safety Net** — Protects PII (NIC/MOBILE) by redacting them in logs or records.Filters unsafe commands towards agents.\n"
+            "2. **Ask First** — Verify your field and crop problem and save it before assessing.And you can continue paused conversations\n\n"
+            "D.K Nipuna Gomes © 2026\n\n",
             elem_classes="app-intro",
-        )        
+        )
 
         new = gr.Button("New chat", variant="primary", size="sm")
         threads = gr.Radio(label="Conversations", choices=[], container=False, elem_classes="app-threads")

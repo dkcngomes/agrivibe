@@ -16,7 +16,7 @@ API = os.getenv("AGRIVIBE_API", "http://127.0.0.1:8000")
 # Seconds to wait for one chat turn. A decision question whose knowledge agent runs many searches
 # has taken two minutes, and a timeout looks like a broken app.
 TIMEOUT = float(os.getenv("AGRIVIBE_TIMEOUT", "180"))
-DEPLOYMENT_VERSION = "0.3.1.1"
+DEPLOYMENT_VERSION = "0.3.1.2"
 
 # Who the backend acts for. The backend decides this from the shared .env; this copy, kept in sync by
 # hand, is only for the page and the log. It is never sent: the backend would not accept it anyway.

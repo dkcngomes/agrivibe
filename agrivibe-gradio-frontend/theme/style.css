@@ -22,11 +22,12 @@ footer { display: none !important; }
   border-radius: 999px; background: color-mix(in srgb, var(--body-text-color) 4%, var(--body-background-fill));
   color: var(--body-text-color-subdued); font-family: var(--font-mono); font-size: 0.6875rem;
   font-weight: 600; line-height: 1.2; letter-spacing: 0.04em; }
-.block.app-intro { margin: 1rem 0 0; padding: 1rem 0.9rem 0.9rem; border: 1px solid #fff !important;
+.block.app-intro { margin: 0.6rem 0 0; padding: 0.65rem 0.7rem 0.6rem; border: 1px solid #fff !important;
   border-top-width: 2px !important;
   border-radius: 0.75rem; background: color-mix(in srgb, var(--body-text-color) 3%, var(--body-background-fill)); }
-.app-intro h3 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; }
-.app-intro p { margin: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--body-text-color-subdued); }
+.app-intro h3 { margin: 0 0 0.3rem; font-size: 0.875rem; font-weight: 600; }
+.app-intro p, .app-intro li { margin: 0; font-size: 0.72rem; line-height: 1.4; color: var(--body-text-color-subdued); }
+.app-intro ol { margin: 0.2rem 0; padding-left: 1rem; }
 .app-threads label { width: 100%; }
 .app-threads input[type="radio"] { display: none; }
 .app-threads label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
