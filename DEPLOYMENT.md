@@ -1,8 +1,9 @@
 # AgriVibe single-container deployment
 
 The root `compose.yaml` builds and runs FieldSat, the AgriVibe backend, and the
-Gradio frontend in one container. It starts them in that order and waits for
-each HTTP endpoint to respond before starting the next service.
+Gradio frontend in one container. It starts the frontend first so Render can
+route its public port, then starts FieldSat and the backend, waiting for each
+HTTP endpoint before starting the dependent service.
 
 For Render, the container binds the Gradio frontend to Render's `PORT` (default
 10000), so the service URL opens the chat UI. Locally, it defaults to port 7860.

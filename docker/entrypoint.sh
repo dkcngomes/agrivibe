@@ -50,6 +50,14 @@ PY
   return 1
 }
 
+# Open the public Render port before the internal services. Render forwards a
+# web service to the first detected HTTP listener, so Gradio must bind first.
+cd /app/frontend
+export GRADIO_SERVER_PORT="$public_port"
+/opt/frontend-venv/bin/python app.py &
+children+=("$!")
+wait_for_http "agrivibe-gradio-frontend" "http://127.0.0.1:${public_port}/" 200
+
 cd /app/mcp
 /opt/mcp-venv/bin/fieldsat --transport http --host 0.0.0.0 --port 8001 &
 children+=("$!")
@@ -59,12 +67,6 @@ cd /app/backend
 /opt/backend-venv/bin/uvicorn agrivibe.main:app --host 0.0.0.0 --port 8000 &
 children+=("$!")
 wait_for_http "agrivibe-backend-server" "http://127.0.0.1:8000/health" 200
-
-cd /app/frontend
-export GRADIO_SERVER_PORT="$public_port"
-/opt/frontend-venv/bin/python app.py &
-children+=("$!")
-wait_for_http "agrivibe-gradio-frontend" "http://127.0.0.1:${public_port}/" 200
 
 echo "All AgriVibe services are ready."
 wait -n "${children[@]}"
