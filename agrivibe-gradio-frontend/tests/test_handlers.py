@@ -156,6 +156,7 @@ def test_the_url_reopens_its_conversation(fake):
     alert, _, thread_id, turns, header, threads = conversations.on_load(opening("thread-1"))
 
     assert alert.visible is False and thread_id == "thread-1" and len(turns) == 2
+    assert alert.elem_classes == ["app-alert"]
     assert "Backend online" in header and threads.value == "thread-1"
 
 
@@ -181,6 +182,7 @@ def test_an_offline_backend_shows_the_alert_and_keeps_the_url_conversation(fake)
     alert, _, thread_id, _, header, _ = conversations.on_load(opening("thread-1"))
 
     assert alert.visible is True and "Backend offline" in header
+    assert alert.elem_classes == ["app-alert"]
     assert thread_id == "thread-1"  # the URL keeps it, so a reload reopens it once the backend is back
 
 

@@ -50,15 +50,15 @@ def on_load(request: gr.Request):
     """
     url_thread_id = request.query_params.get("thread") or None
     if not client.agrivibe.is_up():
-        offline = gr.Markdown(page.offline_alert(settings.API), visible=True)
+        offline = gr.Markdown(page.offline_alert(settings.API), visible=True, elem_classes="app-alert")
         # Keep the URL's thread: once the backend is back, a reload reopens the conversation.
         return offline, [], url_thread_id, [], header_for([], online=False), gr.skip()
     if url_thread_id:
         try:
-            return gr.Markdown(visible=False), *opened(url_thread_id)
+            return gr.Markdown(visible=False, elem_classes="app-alert"), *opened(url_thread_id)
         except BackendUnavailable:  # deleted, or never existed: start fresh, and the URL drops it
             pass
-    return gr.Markdown(visible=False), *fresh()
+    return gr.Markdown(visible=False, elem_classes="app-alert"), *fresh()
 
 
 def open_thread(thread_id: str | None):

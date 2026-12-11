@@ -44,6 +44,9 @@ footer { display: none !important; }
 .app-header .backend-online { color: #22c55e; font-weight: 600; animation: backend-online-blink 1.2s ease-in-out infinite; }
 @keyframes backend-online-blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .app-header .backend-online { animation: none; } }
+.block.app-alert { animation: offline-alert-blink 1.2s ease-in-out infinite; }
+@keyframes offline-alert-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .block.app-alert { animation: none; } }
 
 /* Messages: AgriVibe's replies sit on the page, the farmer's are a soft pill, copy buttons stay quiet. */
 .app-chat .message.bot { border: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
