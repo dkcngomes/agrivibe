@@ -3,9 +3,10 @@ from pathlib import Path
 from typing import LiteralString, cast
 
 import psycopg
-from psycopg import sql
 import pytest
 from fastapi.testclient import TestClient
+from psycopg import sql
+
 from agrivibe.dependencies import get_settings
 
 # Settings need both keys to exist. The fakes below mean neither is ever used.
