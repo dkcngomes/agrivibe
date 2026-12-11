@@ -32,6 +32,7 @@ KNOWLEDGE_QUESTION_PATTERN = re.compile(
     r"^\s*(?:how much|how many|how to|how do i|when\b|what(?:'s|\s+is|\s+are|\s+rate|\s+dose|\s+amount))",
     re.IGNORECASE,
 )
+INFORMATIONAL_KNOWLEDGE_PATTERN = re.compile(r"\bwhat\s+should\s+(?:i|we)\s+know\b", re.IGNORECASE)
 
 # Try to find a described crop problem in the message, but avoid mistaking requested actions for problems.
 PROBLEM_CONTEXT = re.compile(r"\b(?:for|because of|due to|against)\s+(.+)", re.IGNORECASE)
@@ -51,7 +52,7 @@ NO_DETAIL = re.compile(r"^(?:i\s+)?(?:don't|do not|dont)\s+(?:know|sure)|^(?:non
 # The following function checks if a message is a decision question by looking for both an action and a request in the message.
 def is_decision_question(message: str) -> bool:
     """Decisions need a field and a crop problem; knowledge questions need neither."""
-    if KNOWLEDGE_QUESTION_PATTERN.search(message):
+    if KNOWLEDGE_QUESTION_PATTERN.search(message) or INFORMATIONAL_KNOWLEDGE_PATTERN.search(message):
         return False
     return bool(DECISION_ACTION_PATTERN.search(message) and DECISION_REQUEST_PATTERN.search(message))
 
