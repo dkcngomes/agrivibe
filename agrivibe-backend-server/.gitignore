@@ -1,0 +1,10 @@
+# Project : AgriVibes MCP Multi Agent Orchestration
+# Maintained By : D.K.C.N Gomes
+# Year : 2026
+
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+/docker-compose.yml
