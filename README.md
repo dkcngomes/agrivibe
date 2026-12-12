@@ -1,4 +1,9 @@
-# AgriVibe (An Industrial Grade Multi-agent RAG System)
+| Project | An Industrial Grade Multi-agent MCP RAG System |
+| --- | --- |
+| Maintained by | D.K.C.N Gomes |
+| Year | 2026 |
+
+# AgriVibe
 
 AgriVibe is a farm advisory application for Sri Lankan farmers. This repository
 brings together three services that are maintained as separate projects and
