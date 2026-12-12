@@ -4,7 +4,7 @@ Maintained By : D.K.C.N Gomes
 Year : 2026
 -->
 
-# Agrivibe-Multi-Agentic-Orchestrator
+# Agrivibe-Multi-Agentic-Orchestrator (agrivibe-backend-server)
 
 The backend behind AgriVibe, an advisory app for farmers in Sri Lanka. It is a FastAPI app.
 The code is kept small on purpose,

@@ -6,7 +6,7 @@ Year: 2026
 
 <!-- Developer: D.K.C.Nipuna Gomes -->
 
-# AgriVibe FieldSat MCP Server
+# AgriVibe FieldSat MCP Server (agrivibe-mcp-server)
 
 FieldSat is a read-only Model Context Protocol (MCP) server that provides
 field-level satellite vegetation evidence and weather context for Sri Lankan
