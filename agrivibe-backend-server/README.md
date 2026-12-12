@@ -163,10 +163,14 @@ Your output will differ in wording. The shape is fixed:
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | GET | `/health` | | `{"status": "ok"}` |
+| GET | `/me` | | `Farmer` |
 | POST | `/documents` | form: `file` (PDF), `category` | `IndexResponse` |
 | POST | `/search` | `{"query", "category"?, "k"?, "rerank"?}` | `SearchResponse` |
-| POST | `/ask` | `{"question", "thread_id"?}` | `AskResponse` |
-| POST | `/chat` | `{"message", "user_id", "thread_id"?}` | `ChatResponse` |
+| POST | `/ask` | `{"question", "thread_id"?}` | `AskResponse` (standalone FieldOracle endpoint) |
+| POST | `/chat` | `{"message", "thread_id"?}` | `ChatResponse` |
+| GET | `/threads` | | The configured farmer's conversations |
+| GET | `/threads/{thread_id}` | | Conversation turns and saved evidence |
+| DELETE | `/threads/{thread_id}` | | Deletes the conversation and its saved state |
 
 The request and response models are in `src/agrivibe/models/`, one module per router. That
 package is the contract a frontend codes against.
@@ -174,35 +178,26 @@ package is the contract a frontend codes against.
 ## How the code is layered
 
 ```
-src/agrivibe/
-├── main.py            the FastAPI app: lifespan, middleware and routers
-├── config.py          settings from .env
-├── dependencies.py    builds each shared object once; tests swap them for fakes
-├── models/            request and response bodies, one module per router
-│   ├── knowledge.py   IndexResponse, SearchRequest, SearchResponse, Source
-│   ├── ask.py         AskRequest, AskResponse
-│   └── chat.py        ChatRequest, ChatResponse
-├── api/               HTTP layer: routes only, no logic
-│   ├── knowledge.py   POST /documents, POST /search
-│   ├── ask.py         POST /ask
-│   └── chat.py        POST /chat
-├── service/           one class per use case
-│   ├── knowledge.py   read PDF, split, tag, upsert; search
-│   ├── answering.py   invoke the RAG agent, format the cited answer, collect sources
-│   └── chatting.py    invoke the orchestrator, report the tools it called
-├── agents/            agent layer: knows nothing about HTTP
-│   ├── fieldoracle/   the RAG agent: tool, prompt, output schema
-│   ├── fieldsat.py    what the FieldSat agents share: FieldContext, FieldReport, FieldSatReport
-│   ├── weather/       rain for one field, from FieldSat
-│   ├── farm_context/  satellite field health for one field, from FieldSat
-│   ├── advisory/      one recommendation from the other agents' findings
-│   └── orchestrator/  talks to the farmer, calls the specialists as tools, owns central memory
-├── core/              clients shared by every layer
-│   ├── llm.py         the chat model
-│   ├── reranker.py    the cross-encoder that re-scores search hits
-│   └── mcp.py         the FieldSat tools, loaded over MCP
-└── db/                data access: where the indexed chunks live
-    └── vectorstore.py Pinecone, the Category type, search_chunks (search, then rerank)
+agrivibe-backend-server/
+├── src/agrivibe/
+│   ├── main.py                 FastAPI app, startup lifecycle, middleware, router registration
+│   ├── config.py               environment and root .env settings
+│   ├── dependencies.py         shared clients and service construction
+│   ├── api/                    HTTP routes: ask, chat, farmer, knowledge, threads
+│   ├── models/                 request and response schemas for those routes
+│   ├── service/                knowledge indexing/search, answering, chat, thread persistence
+│   ├── agents/                 FieldOracle, FieldSat specialists, advisory, orchestrator
+│   ├── core/                   database, guardrails, LLM, MCP, reranking, tracing, SQL schema
+│   └── db/                     Pinecone vector store and retrieval
+├── deploy/                     deployment helpers (SSM environment setup)
+├── evals/                      golden cases, evaluation runner, gate, and result snapshots
+├── scripts/                    agent, traffic, Langfuse, and evaluator utilities
+├── samples/                    sample PDFs for indexing
+├── corpus_attack/              adversarial document used for guardrail checks
+├── tests/                      route, service, agent, and guardrail tests with fakes
+├── Dockerfile
+├── pyproject.toml              package metadata, FastAPI entry point, and tooling config
+└── uv.lock
 ```
 
 Calls only go down: `api → service → agents → core, db`. A route never touches Pinecone and

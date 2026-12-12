@@ -228,24 +228,40 @@ discovery and real MCP calls.
 ## Project structure
 
 ```text
-app.py                 ASGI entry point for platforms
-src/fieldsat/
-  cli.py               Command-line server launcher
-  runtime.py           Demo/live server selection
-  server.py            FastMCP registration
-  tools/               MCP tool implementations
-  resources.py         MCP field resources
-  prompts.py           Reusable MCP prompts
-  domain/              Evidence contracts and field geometry
-  providers/           Copernicus, Open-Meteo, and demo providers
-scripts/
-  smoke_mcp.py         HTTP protocol integration check
-tests/                 Unit and MCP integration tests
+agrivibe-mcp-server/
+├── app.py                      root ASGI entry point for platforms
+├── src/fieldsat/
+│   ├── __main__.py             python -m fieldsat entry point
+│   ├── cli.py                  fieldsat command and transport options
+│   ├── asgi.py                 stateless ASGI app for HTTP hosting
+│   ├── runtime.py              demo/live provider and server construction
+│   ├── server.py               FastMCP server and tool registration
+│   ├── tools/                  field registry, satellite, and weather tools
+│   ├── domain/                 field definitions, geometry, evidence contracts, errors
+│   ├── providers/              Copernicus, Open-Meteo, retry handling, demo fixtures
+│   ├── resources.py            MCP field resources
+│   ├── prompts.py              reusable field health prompt
+│   └── testing.py              shared test utilities
+├── scripts/
+│   └── smoke_mcp.py             HTTP protocol integration check
+├── tests/                       provider, tool, runtime, and MCP server tests
+├── Dockerfile
+├── pyproject.toml               package metadata, fieldsat command, and tooling config
+└── uv.lock
 ```
 
 
-## Startup MCP inspertor Locally : npx @modelcontextprotocol/inspector uv run fieldsat
-## Startup MCP SERVER Locally : uv run fieldsat --transport http --host 127.0.0.1 --port 8001
+## Local MCP Inspector
+
+```powershell
+npx @modelcontextprotocol/inspector uv run fieldsat --demo
+```
+
+To start a local HTTP server for the backend or another MCP client:
+
+```powershell
+uv run fieldsat --demo --transport http --host 127.0.0.1 --port 8001
+```
 
 ## Web Site URL - Live 
 

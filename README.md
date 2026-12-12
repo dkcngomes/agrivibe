@@ -87,13 +87,17 @@ Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 
 ```text
 .
+├── .github/workflows/            # Service CI workflows
 ├── agrivibe-mcp-server/          # FieldSat MCP service and its README
 ├── agrivibe-backend-server/      # FastAPI backend and its README
 ├── agrivibe-gradio-frontend/     # Gradio UI and its README
 ├── docker/entrypoint.sh          # Starts and monitors all three processes
+├── docs/                         # Additional project documentation
+├── .env.example                  # Root environment configuration template
 ├── compose.yaml                  # Local single-container deployment
 ├── Dockerfile                    # Builds the combined image
-└── DEPLOYMENT.md                 # Combined deployment notes
+├── DEPLOYMENT.md                 # Combined deployment notes
+└── README.md                     # Project overview and local run instructions
 ```
 
 ## Web Site URL - Live 
