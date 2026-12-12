@@ -98,24 +98,28 @@ The code is grouped by job, the way Gradio works: events run handlers, handlers 
 presenters turn the answer into what each component shows.
 
 ```
-agrivibe-fe/
-├── app.py                  the page: layout, and which handler runs for each event
-├── settings.py             .env values and the suggestions
-├── api/                    the backend
-│   ├── models.py           its contract: Turn, Finding, Source, Thread…, with facts as properties
-│   └── client.py           the HTTP calls, the two errors, and the one shared client (`agrivibe`)
-├── handlers/               what each event does
-│   ├── conversations.py    opening the page, opening, starting and deleting conversations
-│   └── chat.py             asking and answering, and the turn log
-├── contracts/              backend data → what each component shows (Markdown, never HTML)
-│   ├── messages.py         turns as chat messages: the trace, the answer, the sources
-│   ├── evidence.py         how evidence reads: tool names, citations, numbers, statuses
-│   └── page.py             the header, greeting, farmer, offline alert, thread list
+agrivibe-gradio-frontend/
+├── app.py                  Gradio page layout and event wiring
+├── settings.py             shared root .env loading, API URL, farmer label, suggestions
+├── api/
+│   ├── models.py           frontend's copy of the backend response contract
+│   └── client.py           HTTP client and user-facing API errors
+├── handlers/
+│   ├── conversations.py    load, list, open, create, and delete conversations
+│   └── chat.py             submit questions, render pending and completed turns, log turns
+├── contracts/
+│   ├── page.py             header, greeting, farmer label, alert, and conversation list
+│   ├── messages.py         chat messages, trace, answer, and sources
+│   └── evidence.py         tool names, citations, values, and statuses
 ├── theme/
-│   ├── theme.py            shadcn/ui's neutral palette as a Gradio theme
-│   ├── style.css           layout and a few finishing touches
-│   └── agrivibe.svg        AgriVibe's avatar
-└── tests/                  one file per module; no backend and no keys needed
+│   ├── theme.py            Gradio theme and launch configuration
+│   ├── style.css           page layout and component styling
+│   └── agrivibe.svg        chat avatar
+├── docs/                   project notes, mission, and reference material
+├── tests/                  frontend unit tests (backend calls are mocked)
+├── Dockerfile
+├── pyproject.toml           dependencies and test/tool configuration
+└── uv.lock
 ```
 
 Imports run one way: `app → handlers → api + contracts`. Nothing imports `app`, and only
