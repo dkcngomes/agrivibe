@@ -1,4 +1,4 @@
-# AgriVibe
+# AgriVibe (An Industrial Grade Multi-agent RAG System)
 
 AgriVibe is a farm advisory application for Sri Lankan farmers. This repository
 brings together three services that are maintained as separate projects and
