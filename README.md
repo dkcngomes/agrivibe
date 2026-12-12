@@ -48,6 +48,52 @@ Each service has its own README with service-specific setup, development, and
 configuration instructions. The root [DEPLOYMENT.md](DEPLOYMENT.md) covers the
 combined Docker deployment.
 
+## Technology stack and system design
+
+AgriVibe combines a farmer-facing web app, a persistent multi-agent API, a
+retrieval system for agricultural documents, and a separate MCP service for
+live field evidence. The services are independently developed and deployed as
+separate processes, even though the production image packages them together.
+
+| Layer | Technologies | How they are used |
+| --- | --- | --- |
+| Web interface | Python 3.12, Gradio 6, HTTPX | Provides the chat UI and conversation history. The UI calls the backend over HTTP and does not import backend code. |
+| API | FastAPI, Pydantic Settings | Exposes the chat, farmer, conversation, document indexing, and search endpoints, with request validation and generated OpenAPI docs. |
+| Agent orchestration | LangChain agents and middleware, LangGraph persistence | Coordinates the orchestrator and specialist agents for weather, field context, agricultural knowledge, and advisory tasks. Conversation state can continue across requests. |
+| Document RAG | OpenAI chat and embedding models, `text-embedding-3-small`, Pinecone, `pypdf`, Pinecone hosted reranking | Parses and chunks PDFs, retrieves relevant passages by vector search, re-ranks candidates with a cross-encoder model, and returns answers with source citations. |
+| Field evidence | FastMCP / MCP, Copernicus Sentinel-2 L2A, Open-Meteo | Exposes field registry resources and tools that report satellite vegetation measurements, data quality, rainfall, humidity, and forecasts. |
+| Geospatial data | WGS 84 / EPSG:4326 | Represents registered field boundaries for satellite statistics requests. |
+| Persistence | PostgreSQL, `psycopg` connection pool, LangGraph PostgreSQL checkpointer | Stores conversations, farmer memory, turn evidence, and agent checkpoints across service restarts. |
+| Safety and monitoring | LangChain guardrail middleware, OpenAI moderation, Langfuse | Applies input checks, personal data redaction, tool-output filtering, model and tool call limits, fertilizer dose checks, and optional trace reporting. |
+| Evaluation and delivery | Golden-set evaluation and LLM judging, pytest, Ruff, mypy, GitHub Actions, uv, Docker Compose | Runs service checks and conditional agent evaluations in CI; builds and runs all three services in one container for deployment. |
+
+### Request and evidence flow
+
+```mermaid
+flowchart LR
+    Farmer[Farmer] --> UI[Gradio frontend]
+    UI -->|HTTP| API[FastAPI backend]
+    API --> Orch[Agent orchestrator]
+    Orch --> Knowledge[FieldOracle RAG]
+    Orch --> Weather[Weather specialist]
+    Orch --> Context[Farm context specialist]
+    Orch --> Advisory[Advisory specialist]
+    Knowledge --> Pinecone[(Pinecone vector search and reranking)]
+    Weather --> MCP[FieldSat MCP server]
+    Context --> MCP
+    MCP --> Satellite[Copernicus Sentinel-2]
+    MCP --> Meteo[Open-Meteo]
+    API --> DB[(PostgreSQL conversations and agent state)]
+    API -. optional traces .-> Langfuse[Langfuse]
+```
+
+The orchestrator gathers task-specific evidence through specialist tools. The
+knowledge specialist retrieves cited passages from indexed documents; the
+FieldSat specialists request field measurements through MCP. The backend
+persists the conversation and evidence, applies safety checks, and returns a
+structured response for the frontend to render. Langfuse tracing is optional
+and masks configured personal data before traces are stored.
+
 ## Run the combined container locally
 
 Install Docker and Docker Compose, then create a root `.env` file with the
