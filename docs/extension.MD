@@ -202,6 +202,7 @@ Paused clarification details are saved with the conversation in the database, so
    after that, it stops asking and returns a message saying it needs both details before it
    can assess the decision.
 
+[![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
 
 ## Live services
 
