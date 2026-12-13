@@ -134,6 +134,57 @@ Add the required backend settings in the Render service's environment
 configuration. Local `.env` files are not automatically available to Render.
 Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 
+## Tear down the deployment
+
+Use this plan when retiring the hosted AgriVibe deployment. The Render web
+service runs the frontend, backend, and FieldSat MCP server together. PostgreSQL
+(Neon), Pinecone, and optional Langfuse are separate services; removing the
+Render service does not remove their data or stop any separately billed plans.
+
+1. **Choose what to retain.** Tell users the app is going offline and decide
+   whether conversation history, farmer memory, and indexed agricultural
+   documents must be retained. Export or back up anything required before
+   deleting a provider resource. The Pinecone index can be rebuilt only if the
+   source documents are available for re-indexing.
+
+2. **Stop public access.** Disable or delete the AgriVibe Render web service.
+   Remove any custom domain or DNS record that points to it, if configured.
+   Confirm the public URL no longer serves the app.
+
+3. **Handle persistent data deliberately.** If retaining records, keep the Neon
+   project and Pinecone index, and store their credentials securely for the
+   retention period. If permanently retiring them, delete the AgriVibe Neon
+   project/database and its backups, then delete the AgriVibe Pinecone index.
+   These deletions are destructive; confirm each resource belongs only to this
+   deployment before proceeding. Also remove any Langfuse project or traces if
+   they are no longer needed.
+
+4. **Revoke credentials.** Revoke or rotate the OpenAI, Pinecone, Neon,
+   Copernicus, and Langfuse credentials used by this deployment as appropriate.
+   Remove the corresponding environment variables from Render after the service
+   is stopped. Revoke only credentials dedicated to AgriVibe; shared credentials
+   may be in use by other applications.
+
+5. **Stop local containers, if applicable.** From the repository root, stop the
+   local Compose stack:
+
+   ```sh
+   docker compose down
+   ```
+6. Revoke hosted service at https://render.com/ (if applicable)
+
+   The current Compose file defines no persistent Docker volumes, so there is
+   no local database volume to remove. The deployment's conversation and agent
+   state live in Neon, and its document vectors live in Pinecone.
+
+7. **Check for remaining costs and access.** Review Render and the external
+   providers for any remaining services, storage, backups, custom domains, or
+   paid plans associated with AgriVibe. Cancel or delete only the resources you
+   intend to retire, then remove local `.env` files and any stored deployment
+   secrets when they are no longer needed.
+
+
+
 ## Repository layout
 
 ```text
