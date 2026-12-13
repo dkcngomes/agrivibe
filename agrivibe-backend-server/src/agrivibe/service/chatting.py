@@ -32,6 +32,7 @@ KNOWLEDGE_QUESTION_PATTERN = re.compile(
     r"^\s*(?:how much|how many|how to|how do i|when\b|what(?:'s|\s+is|\s+are|\s+rate|\s+dose|\s+amount))",
     re.IGNORECASE,
 )
+
 INFORMATIONAL_KNOWLEDGE_PATTERN = re.compile(r"\bwhat\s+should\s+(?:i|we)\s+know\b", re.IGNORECASE)
 
 # Try to find a described crop problem in the message, but avoid mistaking requested actions for problems.

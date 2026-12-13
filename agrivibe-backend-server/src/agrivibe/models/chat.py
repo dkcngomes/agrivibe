@@ -72,6 +72,7 @@ class Turn(BaseModel):
     # Exclude clarification state from the response unless needed.
     # Optional field to hold clarification state if the turn requires more information from the farmer.
     clarification: ClarificationState | None = Field(default=None, exclude=True)  # Extension Case - AskFirst - incompleteInfo 
+    
     findings: dict[str, Finding] = Field(
         description="What each specialist reported for this message, by name: weather, farm_context, knowledge."
     )
