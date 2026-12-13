@@ -154,6 +154,10 @@ Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 ## Web Site URL - Live 
 
 - **AgriVibe (Production) :** <https://agrivibe.onrender.com/>
+
+## Extension Demo video 
+
+- [![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
   
 Copyright (c) 2026 D.K.C.N Gomes
 Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
