@@ -202,6 +202,47 @@ Paused clarification details are saved with the conversation in the database, so
    after that, it stops asking and returns a message saying it needs both details before it
    can assess the decision.
 
+## Architecture diagram
+
+This diagram shows how Ask First and SafetyNet wrap the chat flow around the
+orchestrator. Clarification state is saved before any specialist runs. SafetyNet
+checks prompts and retrieved content, then sanitizes the completed turn before
+it is stored or returned.
+
+```mermaid
+flowchart TD
+    Farmer[Farmer] --> Chat[POST /chat]
+    Chat --> Load[Validate thread and load conversation]
+    Load --> Redact[Redact phone numbers and NICs]
+    Redact --> AskFirst{Decision question missing field or problem?}
+
+    AskFirst -->|Yes| SaveClarification[Save clarification state in PostgreSQL]
+    SaveClarification --> Clarify[Return needs_clarification with thread ID]
+    AskFirst -->|No or details complete| Override{Prompt override or extraction attempt?}
+
+    Override -->|Yes| Refuse[Refuse and record prompt_override]
+    Override -->|No| Moderation[Moderate sanitized prompt]
+    Moderation -->|Flagged| Refuse
+    Moderation -->|Allowed| Orchestrator[Agent orchestrator]
+
+    Orchestrator --> FieldOracle[FieldOracle searches Pinecone]
+    FieldOracle --> CleanDocs[Redact PII and remove instruction-like lines]
+    CleanDocs --> Orchestrator
+    Orchestrator --> Specialists[Weather, farm context, and advisory specialists]
+    Specialists --> MCP[FieldSat MCP]
+    MCP --> Orchestrator
+    Orchestrator --> Answer[Compose answer, requirements, and findings]
+    Answer --> Sanitize[Redact personal data from completed turn]
+    Refuse --> Sanitize
+
+    Sanitize --> Persist[Save sanitized turn and guardrail labels]
+    Persist --> Postgres[(PostgreSQL)]
+    Sanitize -. masked traces and guardrail events .-> Langfuse[Optional Langfuse]
+    Sanitize --> Response[Return sanitized response]
+    Clarify --> Farmer
+    Response --> Farmer
+```
+
 ## Extension Demo video 
 
 [![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
