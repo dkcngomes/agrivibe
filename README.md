@@ -99,6 +99,49 @@ persists the conversation and evidence, applies safety checks, and returns a
 structured response for the frontend to render. Langfuse tracing is optional
 and masks configured personal data before traces are stored.
 
+### Architecture diagram: extensions
+
+The SafetyNet and Ask First extensions wrap the chat flow around the existing
+orchestrator. Ask First can pause a decision question and save its clarification
+state before any specialist runs. SafetyNet checks prompts and retrieved content,
+then sanitizes the completed turn before it is stored or returned.
+
+```mermaid
+flowchart TD
+    Farmer[Farmer] --> Chat[POST /chat]
+    Chat --> Load[Validate thread and load conversation]
+    Load --> Redact[Redact phone numbers and NICs]
+    Redact --> AskFirst{Decision question missing field or problem?}
+
+    AskFirst -->|Yes| SaveClarification[Save clarification state in PostgreSQL]
+    SaveClarification --> Clarify[Return needs_clarification with thread ID]
+    AskFirst -->|No or details complete| Override{Prompt override or extraction attempt?}
+
+    Override -->|Yes| Refuse[Refuse and record prompt_override]
+    Override -->|No| Moderation[Moderate sanitized prompt]
+    Moderation -->|Flagged| Refuse
+    Moderation -->|Allowed| Orchestrator[Agent orchestrator]
+
+    Orchestrator --> FieldOracle[FieldOracle searches Pinecone]
+    FieldOracle --> CleanDocs[Redact PII and remove instruction-like lines]
+    CleanDocs --> Orchestrator
+    Orchestrator --> Specialists[Weather, farm context, and advisory specialists]
+    Specialists --> MCP[FieldSat MCP]
+    MCP --> Orchestrator
+    Orchestrator --> Answer[Compose answer, requirements, and findings]
+    Answer --> Sanitize[Redact personal data from completed turn]
+    Refuse --> Sanitize
+
+    Sanitize --> Persist[Save sanitized turn and guardrail labels]
+    Persist --> Postgres[(PostgreSQL)]
+    Sanitize -. masked traces and guardrail events .-> Langfuse[Optional Langfuse]
+    Sanitize --> Response[Return sanitized response]
+    Clarify --> Farmer
+    Response --> Farmer
+```
+
+The documented extensions are described in [docs/extension.MD](docs/extension.MD).
+
 ## Run the combined container locally
 
 Install Docker and Docker Compose, then create a root `.env` file with the
