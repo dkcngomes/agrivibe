@@ -159,6 +159,7 @@ Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 
 - [![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
   
-Copyright (c) 2026 D.K.C.N Gomes
-Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
-All rights reserved. No permission is granted to reuse or redistribute this work.
+- Copyright (c) 2026 D.K.C.N Gomes
+  Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
+  All rights reserved.
+  No permission is granted to reuse or redistribute this work.
