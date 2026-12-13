@@ -205,6 +205,4 @@ Paused clarification details are saved with the conversation in the database, so
 
 ## Live services
 
-- **Web app:** <https://agrivibe-gradio-frontend.onrender.com/>
-- **MCP server:** <https://agrivibe-mcp-server.onrender.com/mcp/>
-- **API backend:** <https://agrivibe-multi-agent-orchestrator.onrender.com/>
+- **Web app:** <https://agrivibe.onrender.com/>
