@@ -155,7 +155,7 @@ Use a reachable PostgreSQL connection string for `DATABASE_URL`.
 
 - **AgriVibe (Production) :** <https://agrivibe.onrender.com/>
 
-## Extension Demo video 
+## Extension Explanation Demo video 
 
 - [![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
   
