@@ -165,8 +165,9 @@ def print_table(summary: dict) -> None:
 
 
 async def main(args) -> None:
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="backslashreplace")
+    reconfigure_stdout = getattr(sys.stdout, "reconfigure", None)
+    if callable(reconfigure_stdout):
+        reconfigure_stdout(errors="backslashreplace")
     settings = get_settings()
     items = load_items(args.set)
     use_pinecone = pinecone_available(settings) and not args.no_pinecone
