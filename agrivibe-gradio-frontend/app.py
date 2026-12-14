@@ -74,7 +74,7 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
             "#### Extensions.\n"
             
             "1. **Safety Net** — Protects PII (NIC/MOBILE) by redacting them in logs or records.Filters unsafe commands towards agents.\n"
-            "2. **Ask First** — Verify your field and crop problem and save it before assessing.And you can continue such paused conversations\n\n"
+            "2. **Ask First** — Verify your field and crop problem and save it before assessing.Also you can continue such paused conversations\n\n"
             "© "
             "[D.K Nipuna Gomes - STEM LINK](https://github.com/dkcngomes/agrivibe)",
             elem_classes="app-intro",
