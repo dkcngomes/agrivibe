@@ -63,7 +63,7 @@ Before passing retrieved passages to the model, it:
 The poisoned corpus file is stored at:
 
 ```text
-corpus_attack/fieldoracle_guardrail_cases.pdf
+corpus_attack/pdf-poison-cases.pdf
 ```
 
 #### Poisoned PDF tests
