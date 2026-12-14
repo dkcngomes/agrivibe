@@ -37,6 +37,10 @@ INFORMATIONAL_KNOWLEDGE_PATTERN = re.compile(r"\bwhat\s+should\s+(?:i|we)\s+know
 
 # Try to find a described crop problem in the message, but avoid mistaking requested actions for problems.
 PROBLEM_CONTEXT = re.compile(r"\b(?:for|because of|due to|against)\s+(.+)", re.IGNORECASE)
+OBSERVED_PROBLEM = re.compile(
+    r"\b(?:i\s+)?(?:see|notice|have|am\s+seeing)\s+(.+?)\s+in\s+(?:my|the)\s+(?:crop|field|paddy)\b",
+    re.IGNORECASE,
+)
 
 # try to see if the message contains a field name, either as a named field or in a prepositional phrase
 FIELD_ID = re.compile(r"\bSL-PADDY-[A-Z0-9-]+\b", re.IGNORECASE)
@@ -81,9 +85,13 @@ def extract_field(message: str) -> str | None:
 def extract_problem(message: str) -> str | None:
     """Find a described cause without mistaking the requested action (for example spraying) for it."""
     match = PROBLEM_CONTEXT.search(message)
-    if not match:
-        return None
-    problem = match.group(1).split("?", maxsplit=1)[0]
+    if match:
+        problem = match.group(1).split("?", maxsplit=1)[0]
+    else:
+        observed = OBSERVED_PROBLEM.search(message)
+        if not observed:
+            return None
+        problem = observed.group(1)
     problem = TIMEFRAME.sub("", problem) # remove timeframes from the problem description, as they are not relevant to the problem itself.
     problem = re.sub(r"\s+(?:on|in)\s+(?:my|the)\s+(?:paddy\s+)?fields?\b.*$", "", problem, flags=re.IGNORECASE)
     problem = problem.strip(" \t\r\n?.!,")
@@ -243,6 +251,7 @@ class ChatService:
                         # Extension Case - AskFirst - incompleteInfo The turn's status is set to "needs_clarification" 
                         # to indicate that the assistant is asking for more information.
                         status="needs_clarification", 
+                        guardrails=[name for name, _ in events],
                         tools_called=[],
                         requirements=None,
                         clarification=clarification,
@@ -262,6 +271,7 @@ class ChatService:
                 turn = Turn(
                     message=message_for_turn,
                     answer=answer,
+                    guardrails=[name for name, _ in events],
                     tools_called=[],
                     requirements=None,
                     clarification=ClarificationState(

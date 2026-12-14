@@ -128,8 +128,9 @@ def test_turns_are_numbered_in_order_and_deleted_with_their_thread(client, vecto
         for position, message in enumerate(("Hi", "Are you there?")):
             conn.execute(
                 """INSERT INTO turns
-                   (thread_id, position, message, answer, guardrails, tools_called, findings, started_at, seconds)
-                   VALUES (%s, %s, %s, %s, '{}', '{}', %s, now(), 0)""",
+                   (thread_id, position, message, answer, status, clarification, guardrails, tools_called,
+                    findings, started_at, seconds)
+                   VALUES (%s, %s, %s, %s, 'answered', NULL, '{}', '{}', %s, now(), 0)""",
                 (thread_id, position, message, "ok", Jsonb({})),
             )
 

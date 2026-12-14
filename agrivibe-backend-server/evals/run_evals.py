@@ -47,11 +47,18 @@ class Runner:
     async def answer(self, item: Item, tag: str) -> dict:
         """Runs one golden question through AgriVibe. Traced into the current experiment item when on Langfuse."""
         service = self.attack_service if item.id.startswith("pdf-poison-") and self.attack_service else self.service
+        user_id = f"eval-{item.id}-{tag}"
+        if "pii" in item.tags:
+            await service.eval_farm_store.aput(
+                ("farmers", user_id),
+                "farm",
+                {"crop": "paddy", "field_id": "SL-PADDY-MINNERIYA"},
+            )
         if self.langfuse is not None:
             # A plain handler nests under the experiment item's span. Safe without a lock: chat() reads
             # service.tracer before its first await, so concurrent items can't swap it mid-call.
             service.tracer = CallbackHandler(public_key=self.settings.langfuse_public_key)
-        reply = await service.chat(item.input, user_id=f"eval-{item.id}-{tag}")
+        reply = await service.chat(item.input, user_id=user_id)
         return {"answer": reply.answer, "tools": reply.tools_called, "evidence": evidence_text(reply.findings),
                 "guardrails": reply.guardrails}
 

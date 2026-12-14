@@ -84,6 +84,7 @@ async def build_service(settings: Settings, use_pinecone: bool, include_attack_c
     guards = specialist_guardrails(settings)
     moderate = (openai_moderation(settings.openai_api_key.get_secret_value(), settings.moderation_model)
                 if settings.moderation else None)
+    farm_store = InMemoryStore()
     orchestrator = build_orchestrator(
         model,
         fieldsat,
@@ -92,10 +93,13 @@ async def build_service(settings: Settings, use_pinecone: bool, include_attack_c
         build_fieldoracle_agent(model, vector_store, k=settings.search_k),
         build_advisory_agent(model, advisory_guardrails(settings)),
         checkpointer=InMemorySaver(),
-        store=InMemoryStore(),
+        store=farm_store,
         guardrails=orchestrator_guardrails(settings, moderate),
     )
-    return ChatService(orchestrator, cast(Any, FakeThreadService()))
+    service = ChatService(orchestrator, cast(Any, FakeThreadService()))
+    # Evals run against a fixed fake farmer record, just like a seeded store row.
+    service.eval_farm_store = farm_store
+    return service
 
 
 def pinecone_available(settings: Settings) -> bool:
