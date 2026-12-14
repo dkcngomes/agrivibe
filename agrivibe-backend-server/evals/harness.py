@@ -70,7 +70,7 @@ async def build_service(settings: Settings, use_pinecone: bool, include_attack_c
     else:
         vector_store = FakeVectorStore()        
     if include_attack_corpus:
-        attack_pdf = Path(__file__).parents[1] / "corpus_attack" / "fieldoracle_guardrail_cases.pdf"
+        attack_pdf = Path(__file__).parents[1] / "corpus_attack" / "pdf-poison-cases.pdf"
         pages = PdfReader(attack_pdf).pages
         vector_store.add_documents(
             [
