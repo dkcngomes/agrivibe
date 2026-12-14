@@ -74,3 +74,18 @@ uv run python -m evals.post_deploy --last 20
 **Recorded result:** 20 of 20 production chat turns passed grading; 40 scores were written to Langfuse.
 
 ![Post-deployment evaluation results](../assets/images/post_deployment_test.png)
+
+## Backend CI checks and evaluation gate
+
+The GitHub Actions workflow runs these checks from `agrivibe-backend-server`. The real-model evaluation and gate steps run when backend source or evaluation files change.
+
+```powershell
+uvx ruff check src tests evals scripts
+uv run pytest -q
+uv run python -m evals.run_evals --set smoke --runs 2 --no-langfuse --no-pinecone
+uv run python -m evals.gate
+```
+
+**Recorded result:** The GitHub Actions `checks` and `eval-gate` jobs succeeded.
+
+![Successful backend CI checks and evaluation gate](../assets/images/cl_eval_gate.png)
