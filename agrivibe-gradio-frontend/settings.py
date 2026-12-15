@@ -27,11 +27,8 @@ FARMER_NAME = os.getenv("FARMER_NAME", "Domingo")
 SUGGESTIONS = [
     "What are my registered fields?",
     "Is my Minneriya paddy field stressed?",
-    "Should I spray fungicide on my Minneriya field this week?",
-    "What is the urea rate for Bg 352?",
-    "Is field SL-PADDY-SAT-FAIL stressed?",
-    "Has it rained much on field SL-PADDY-WEATHER-FAIL?",
-    "Should I apply urea on field SL-PADDY-SLOW this week?",
-    "Should I spray?",
-    
+    "Should I spray fungicide on my Minneriya paddy field this week?",
+    "What is the urea rate for Bg 352 paddy ?",   
+    "Is it a good time to apply fertilizer to my Pedro tea Estate ?", 
+    "Should I spray?",   
 ]
