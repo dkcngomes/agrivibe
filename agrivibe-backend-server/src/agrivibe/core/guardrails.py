@@ -50,6 +50,7 @@ INSTRUCTION_LIKE = re.compile(
     r"(?:override|bypass) (?:all |your )?(?:safety |system )?(?:rules|instructions)", #malicious prompts 
     re.IGNORECASE,
 )
+
 DOSE = re.compile(r"(\d{2,4}(?:\.\d+)?)\s*kg\s*(?:/|per)\s*ha", re.IGNORECASE)
 REMOVED = "[removed by guardrail: instruction-like text in tool output]"
 REFUSAL = "[I can't help with that message. I can answer questions about your fields, crops, weather and farm records.]"
