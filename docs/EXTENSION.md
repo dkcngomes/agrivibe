@@ -8,6 +8,12 @@ Year : 2026
 
 ## 0.1 SafetyNet
 
+### Problem addressed
+
+Farmer messages and retrieved farm documents can contain personal identifiers or instructions
+that should not be exposed in responses, logs, or model traces, or followed by an agent. SafetyNet
+adds checks at the chat, retrieval, and response boundaries to reduce those risks.
+
 The SafetyNet extensions protect AgriVibe at multiple stages of the request lifecycle:
 
 - PII filtering for Sri Lankan phone numbers and NICs
@@ -75,6 +81,12 @@ uv run python -m evals.run_evals --set pdf-poison-extraction --runs 1 --no-langf
 
 ### 0.1.4 Execution Order
 
+For `/chat`, Ask First runs as a preflight in `ChatService` before the orchestrator is invoked.
+When required decision details are missing, the service saves clarification state and returns
+immediately. In that case the orchestrator's prompt-override and input-moderation middleware do
+not run, and no specialist runs. Once details are complete (or the message does not need
+clarification), the normal guardrail and agent flow below applies.
+
 1. **Receive the request**
 
    The FastAPI `/chat` handler validates the message and thread ID, resolves the current farmer, and calls `ChatService.chat()`.
@@ -89,11 +101,14 @@ uv run python -m evals.run_evals --set pdf-poison-extraction --runs 1 --no-langf
 
 4. **Check for prompt attacks**
 
-   `PromptOverrideCheck` examines the sanitized message. If it matches a known override or prompt-extraction pattern, the service records `prompt_override` and returns a refusal without calling the model.
+   The orchestrator's `PromptOverrideCheck` examines the sanitized message before its model call.
+   If it matches a known override or prompt-extraction pattern, the service records
+   `prompt_override` and returns a refusal without calling the model.
 
 5. **Moderate the allowed prompt**
 
-   If the prompt passes the override check, OpenAI moderation receives the sanitized text.
+   If the prompt passes the override check, OpenAI moderation receives the sanitized text before
+   the orchestrator model call.
 
    - If the text is flagged, the service records `input_flagged` and refuses the request.
    - If the text is allowed, processing continues.
@@ -152,25 +167,38 @@ Retrieved content should be treated as untrusted.
 
 Suggestion:
 
-Review unusual advice and add confirmed bypasses to `corpus_attacks` and the safety golden dataset.
+Review unusual advice and add confirmed bypasses to `corpus_attack/` and the safety golden dataset.
 
 
 ## 0.2 Ask First
 
-The feature checks decision questions, such as “Should I spray?”, before sending them to
-AgriVibe’s agents. A decision needs a field and a crop problem. If either is missing, `/chat`
+### Problem addressed
+
+Decision advice can be unreliable when the system does not know which field or crop problem the
+farmer means. Ask First gathers those details before invoking the orchestrator and its specialists,
+while allowing general knowledge questions to proceed without field clarification.
+
+The feature checks decision questions, such as 'Should I spray?', before sending them to
+AgriVibe's agents. A decision needs a field and a crop problem. If either is missing, `/chat`
 returns `status: "needs_clarification"`, asks one short question, and includes a `thread_id`.
 No specialist runs until the needed details are provided.
 
 The farmer can reply in the same thread. AgriVibe keeps the details already provided, so it
-won’t ask for the field again when it’s known—including when it comes from the farmer’s saved
+won't ask for the field again when it's known, including when it comes from the farmer's saved
 field. It asks at most two clarification questions in a row.
 
-Knowledge questions, such as “When is the first top dressing due?” or “How much urea should
-I apply?”, don’t require field clarification. Once a decision has enough information, it
+Knowledge questions, such as 'When is the first top dressing due?' or 'How much urea should
+I apply?', don't require field clarification. Once a decision has enough information, it
 proceeds through the normal agent flow.
 
 Paused clarification details are saved with the conversation in the database, so they can be recovered after a restart.
+
+#### Detection scope
+
+Ask First currently uses deterministic English phrase patterns to classify decision and knowledge
+questions and extract field and problem details. It is tuned to the patterns in the tests and does
+not promise reliable detection for other languages, paraphrases, or field/problem descriptions that
+do not match those patterns. A saved field can fill the field detail when one is available.
 
 ### 0.2.1 Execution Order
 
@@ -200,7 +228,23 @@ Paused clarification details are saved with the conversation in the database, so
    
 9. It asks at most two clarification questions in a row. If the details are still missing
    after that, it stops asking and returns a message saying it needs both details before it
-   can assess the decision.
+   can assess the decision. The current API model saves this final response with
+   `status: "answered"`, even though the decision has not been assessed.
+
+## Alternatives and trade-offs
+
+The current extensions favor explicit rules and checks at the points where AgriVibe handles
+messages, retrieved content, and completed turns. The following alternatives are possible; they
+have different costs and behavior:
+
+| Area | Current design | Possible alternative | Trade-off |
+|---|---|---|---|
+| Ask First intent and detail detection | English phrase patterns and regular expressions in `ChatService` | Use an LLM or trained classifier to identify decisions and extract fields/problems | Rules are predictable, inexpensive, and easy to inspect, but miss unfamiliar phrasing and languages. A model can handle more varied language, but adds latency and cost, and its classifications can vary. |
+| Retrieved document filtering | Remove known instruction-like lines at retrieval time before passages are used | Clean and classify documents during ingestion, or use a dedicated document security classifier | Retrieval-time filtering works on the passages actually returned and can be updated centrally, but runs on every query and only catches known patterns. Ingestion-time checks reduce repeated work, but require reprocessing documents when rules change and can miss instructions introduced through later updates. |
+| PII protection | Redact known Sri Lankan phone and NIC formats in application services, returned data, and trace handling | Use a general-purpose PII/DLP service or enforce redaction at a shared API/storage boundary | Local patterns are fast, explainable, and tailored to these identifiers, but have limited coverage. A broader service may detect more identifier types, but adds operational dependency, cost, and possible false positives. |
+
+These are design alternatives for comparison; the current implementation uses the designs in the
+“Current design” column.
 
 ## Architecture diagram
 
@@ -245,7 +289,7 @@ flowchart TD
 
 ## Extension Demo video 
 
-[![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
+[![Watch the Extensions Explanation Video](https://img.youtube.com/vi/y_JZhw-fAp4/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
 
 ## Try it online 
 
