@@ -251,28 +251,32 @@ def test_a_decision_ends_with_the_advisory_agent(client, vector_store):
                   ("ask_weather_agent", {"task": "Rain last week and next 48 hours"}),
                   ("ask_knowledge_agent", {"question": "When should paddy be sprayed?"})),
             calls(("ask_advisory_agent", {"decision": "Should the farmer spray fungicide this week?"})),
-        ],
-        farm_context=FIELD_STATE["farm_context"],
-        weather=FIELD_STATE["weather"],
+        ] * 2,
+        farm_context=FIELD_STATE["farm_context"] * 2,
+        weather=FIELD_STATE["weather"] * 2,
         knowledge=[
             calls(("search_knowledge", {"query": "spraying paddy rain"})),
             calls(("CitedAnswer", {"found": True, "sentences": [
                 {"sentence": "Do not spray before rain.", "citations": [passage]},
             ]})),
-        ],
-        advisory=[AIMessage(content=f"Wait. Heavy rain is expected (weather) and spray washes off [{passage}].")],
+        ] * 2,
+        advisory=[AIMessage(content=f"Wait. Heavy rain is expected (weather) and spray washes off [{passage}].")] * 2,
     )
 
-   # Ask specifically, so the orchestrator knows the farmer's field and crop problem, and can send them to the Advisory Agent.
-    body = chat(client, "Should I spray my Minneriya field for leaf blast this week?")
+    # Ask specifically, so the orchestrator knows the farmer's field and crop problem, and can send them to the Advisory Agent.
+    body = chat(client, "Should I spray my Minneriya paddy field for leaf blast this week?")
+    assert body["tools_called"][-1] == "ask_advisory_agent"
+
+    # The same decision flow should work when the farmer names a different crop and field.
+    body = chat(client, "Should I spray my Pedro tea field for fungus this week??")
     assert body["tools_called"][-1] == "ask_advisory_agent"
 
     # return_direct: the Advisory Agent's answer is the reply, with no extra orchestrator turn.
     assert body["answer"] == f"Wait. Heavy rain is expected (weather) and spray washes off [{passage}]."
-    assert models["orchestrator"].calls == 3
+    assert models["orchestrator"].calls == 6
 
     # The Advisory Agent was sent the decision and all three findings from central memory.
-    sent = models["advisory"].received[0][-1].text
+    sent = models["advisory"].received[-1][-1].text
     assert "Decision to make: Should the farmer spray fungicide this week?" in sent
     # Each finding arrives as its summary, then its data as JSON.
     assert "farm_context:\nNDVI fell 15.2% in 14 days.\nData: {" in sent
