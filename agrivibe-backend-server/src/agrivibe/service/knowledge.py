@@ -124,7 +124,9 @@ class KnowledgeService:
                 source=doc.metadata["source"],
                 page=doc.metadata["page"],
                 category=doc.metadata["category"],
-                text=redact_personal_data(doc.page_content), # Redact personal data from the chunk text before returning it to the farmer. The chunk text may contain personal data that was in the PDF, should not be returned to the farmer.
+                # Redact personal data from the chunk text before returning it to the farmer. 
+                # The chunk text may contain personal data that was in the PDF, should not be returned to the farmer.
+                text=redact_personal_data(doc.page_content), 
                 score=score,
                 rerank_score=doc.metadata.get("rerank_score"),
             )
