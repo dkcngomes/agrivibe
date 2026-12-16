@@ -42,18 +42,24 @@ def suggest(turns: list[Turn], event: gr.SelectData):
     """A suggestion was clicked: ask it as if typed."""
     return ask(event.value["text"], turns)
 
-
-def answer(question: str, thread_id: str | None, turns: list[Turn]):
+# Include time zone 
+def answer(question: str, thread_id: str | None, turns: list[Turn], timezone: str | None):
     """Sends the question to POST /chat and fills the chat, the header and the sidebar."""
     thread_id = thread_id or None  # the hidden textbox holds "" for a new conversation
     try:
         reply = client.agrivibe.chat(question, thread_id)
     except ConversationNotFound as error:
         log_turn(thread_id=thread_id, status="not_found")
-        return messages.chat_messages([], failed=(question, str(error))), None, [], header_for([]), thread_list(None)
+        return (
+            messages.chat_messages([], timezone=timezone, failed=(question, str(error))),
+            None, [], header_for([]), thread_list(None),
+        )
     except BackendUnavailable as error:
         log_turn(thread_id=thread_id, status="error", error=repr(error.__cause__))
-        return messages.chat_messages(turns, failed=(question, str(error))), thread_id, turns, gr.skip(), gr.skip()
+        return (
+            messages.chat_messages(turns, timezone=timezone, failed=(question, str(error))),
+            thread_id, turns, gr.skip(), gr.skip(),
+        )
 
     log_turn(
         thread_id=reply.thread_id,
@@ -64,4 +70,5 @@ def answer(question: str, thread_id: str | None, turns: list[Turn]):
         specialists={name: "ok" if finding.ok else "no_data" for name, finding in reply.findings.items()},
     )
     turns = turns + [reply]
-    return messages.chat_messages(turns), reply.thread_id, turns, header_for(turns), thread_list(reply.thread_id)
+    # Include time zone 
+    return messages.chat_messages(turns, timezone=timezone), reply.thread_id, turns, header_for(turns), thread_list(reply.thread_id)

@@ -10,6 +10,8 @@ escaped before being wrapped in a span, so backend text cannot add markup throug
 
 import html
 import re
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from api.models import Turn
 from contracts.evidence import FINDING_OF, FINDING_TITLES, STEPS, cite, evidence, status
@@ -68,16 +70,34 @@ def source_list(turn: Turn) -> list[dict]:
     title = f"Used {len(turn.sources)} source{'s' if len(turn.sources) != 1 else ''}"
     return [thought(title, "\n\n".join(lines), status="done")]
 
+# Localized server time stamp to user local
+def local_timestamp(timestamp: datetime | None, timezone: str | None) -> str | None:
+    """Formats a turn's start time in the browser's IANA time zone."""
+    if timestamp is None:
+        return None
+    try:
+        zone = ZoneInfo(timezone or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = UTC
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=UTC)
+    return timestamp.astimezone(zone).strftime("%b %d, %Y · %I:%M %p")
 
-def turn_messages(turn: Turn, n: int) -> list[dict]:
+# format tun to show time stamp
+def turn_messages(turn: Turn, n: int, timezone: str | None = None) -> list[dict]:
     """One turn: the farmer's question, how AgriVibe worked it out, its answer, and its sources."""
     answer = {"role": "assistant", "content": cite(turn.answer, turn.sources)}
-    return [{"role": "user", "content": turn.message}, *trace(turn, n), answer, *source_list(turn)]
+    timestamp = local_timestamp(turn.started_at, timezone)
+    question = turn.message if timestamp is None else f"{turn.message}\n\n*{timestamp}*"
+    return [{"role": "user", "content": question}, *trace(turn, n), answer, *source_list(turn)]
 
-
-def chat_messages(turns: list[Turn], *, pending: str | None = None, failed: tuple[str, str] | None = None) -> list[dict]:
+# Include time zone 
+def chat_messages(
+    turns: list[Turn], *, timezone: str | None = None, pending: str | None = None,
+    failed: tuple[str, str] | None = None,
+) -> list[dict]:
     """The conversation for gr.Chatbot, plus a question still being answered or one that failed."""
-    messages = [message for n, turn in enumerate(turns) for message in turn_messages(turn, n)]
+    messages = [message for n, turn in enumerate(turns) for message in turn_messages(turn, n, timezone)]
     if failed:
         question, error = failed
         messages += [{"role": "user", "content": question}, {"role": "assistant", "content": f"⚠️ **No answer this time.** {error}"}]
