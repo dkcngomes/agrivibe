@@ -11,7 +11,7 @@ later is ignored, so a backend change does not break the page.
 Facts about the data live here as properties (`finding.ok`, `turn.sources`); how they read on
 the page is up to the presenters.
 """
-
+# Include time zone 
 from datetime import datetime
 from typing import Any
 
@@ -54,6 +54,7 @@ class Turn(BaseModel):
     tools_called: list[str]
     requirements: dict[str, str] | None = None
     findings: dict[str, Finding] = {}
+    started_at: datetime | None = None
     seconds: float = 0.0
 
     @property

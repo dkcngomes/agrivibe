@@ -31,18 +31,18 @@ def thread_list(selected: str | None):
         return gr.skip()
 
 
-def opened(thread_id: str):
+def opened(thread_id: str, timezone: str | None = None):
     """One saved conversation, loaded from the backend."""
     thread = client.agrivibe.get_thread(thread_id)
-    return messages.chat_messages(thread.history), thread_id, thread.history, header_for(thread.history), thread_list(thread_id)
+    return messages.chat_messages(thread.history, timezone=timezone), thread_id, thread.history, header_for(thread.history), thread_list(thread_id)
 
 
 def fresh():
     """A new, empty conversation. The backend still remembers the farmer's field from earlier ones."""
     return [], None, [], header_for([]), thread_list(None)
 
-
-def on_load(request: gr.Request):
+# Include time zone 
+def on_load(request: gr.Request, timezone: str | None = None):
     """Fills the page when it opens, with the conversation the URL names (`?thread=<id>`).
 
     The URL is the only place the open conversation is kept, so a refresh, a bookmark or a shared
@@ -55,18 +55,18 @@ def on_load(request: gr.Request):
         return offline, [], url_thread_id, [], header_for([], online=False), gr.skip()
     if url_thread_id:
         try:
-            return gr.Markdown(visible=False, elem_classes="app-alert"), *opened(url_thread_id)
+            return gr.Markdown(visible=False, elem_classes="app-alert"), *opened(url_thread_id, timezone)
         except BackendUnavailable:  # deleted, or never existed: start fresh, and the URL drops it
             pass
     return gr.Markdown(visible=False, elem_classes="app-alert"), *fresh()
 
-
-def open_thread(thread_id: str | None):
+# Include time zone 
+def open_thread(thread_id: str | None, timezone: str | None = None):
     """Opens the conversation picked in the sidebar."""
     if not thread_id:
         return (gr.skip(),) * 5
     try:
-        return opened(thread_id)
+        return opened(thread_id, timezone)
     except BackendUnavailable as error:
         gr.Warning(str(error))
         return fresh() # Reload Application State, clear the chat, and reload the sidebar list

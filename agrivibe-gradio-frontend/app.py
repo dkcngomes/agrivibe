@@ -65,6 +65,8 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
     # question is kept while the textbox is cleared, so the pending thought can show it.
     turns = gr.State([])  # the open conversation's turns
     question = gr.State("")  # the question being answered, kept while the textbox is cleared
+    # Include time zone
+    timezone = gr.Textbox(visible=False)  # browser's IANA - region time zone, used for localized turn timestamps
 
     with gr.Sidebar(width=280, elem_classes="app-sidebar"):
         gr.Markdown("# AgriVibe")
@@ -113,7 +115,10 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
     # deleting a conversation take well under a second, so these events show nothing while they run.
 
     # Opening the page settles the URL in place (a deleted thread drops out), adding no history.
-    demo.load(conversations.on_load, outputs=[alert, *conversation], show_progress="hidden").then(
+    # Include time zone
+    demo.load(None, outputs=timezone, js="() => Intl.DateTimeFormat().resolvedOptions().timeZone").then(
+        conversations.on_load, inputs=[timezone], outputs=[alert, *conversation], show_progress="hidden"
+    ).then(
         None, thread_id, js=write_url("replaceState")
     )
 
@@ -128,7 +133,7 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
         queue=False,
     ).success(
         fn=chat_handlers.answer,
-        inputs=answer_inputs,
+        inputs=[*answer_inputs, timezone], # Include time zone
         outputs=conversation,
         concurrency_limit=10,
         show_progress="hidden",
@@ -136,14 +141,15 @@ with gr.Blocks(title="AgriVibe", fill_height=True) as demo:
     # Example Tiles
     chat.example_select(chat_handlers.suggest, turns, [box, chat, question], queue=False).success(
         fn=chat_handlers.answer,
-        inputs=answer_inputs,
+        inputs=[*answer_inputs, timezone], # Include time zone
         outputs=conversation,
         concurrency_limit=10,
         show_progress="hidden",
     )
     new.click(conversations.fresh, outputs=conversation, queue=False, show_progress="hidden")
     # Thread History List
-    threads.input(conversations.open_thread, threads, conversation, show_progress="hidden")
+    # Include time zone
+    threads.input(conversations.open_thread, [threads, timezone], conversation, show_progress="hidden")
     # Delete the open conversation, then reload the sidebar and clear the chat. The JS asks for confirmation first.
     delete.click(
         conversations.delete_thread,
