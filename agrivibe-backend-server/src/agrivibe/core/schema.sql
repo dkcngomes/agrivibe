@@ -40,6 +40,34 @@ CREATE TABLE IF NOT EXISTS turns (
     UNIQUE (thread_id, position)              -- also the index that reads a thread's turns in order
 );
 
+-- Create store table 
+-- this table is handled by langraph
+
+CREATE TABLE IF NOT EXISTS store (
+    prefix text NOT NULL,
+    key text NOT NOT NULL,
+    value jsonb NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (prefix, key)
+);
+
+ALTER TABLE store
+ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP WITH TIME ZONE,
+ADD COLUMN IF NOT EXISTS ttl_minutes INT;
+
+CREATE INDEX IF NOT EXISTS idx_store_expires_at
+ON store (expires_at)
+WHERE expires_at IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS store_migrations (
+    v INTEGER PRIMARY KEY
+);
+
+INSERT INTO store_migrations (v)
+VALUES (0), (1), (2), (3)
+ON CONFLICT (v) DO NOTHING;
+
 ALTER TABLE turns ADD COLUMN IF NOT EXISTS guardrails text[] NOT NULL DEFAULT '{}';
 -- Extension Case - AskFirst - incompleteInfo
 -- new columns for the Turn model to handle clarification state 
