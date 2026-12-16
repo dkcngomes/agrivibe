@@ -249,9 +249,9 @@ Render service does not remove their data or stop any separately billed plans.
 
 - **AgriVibe (Production) :** <https://agrivibe.onrender.com/>
 
-## Extension Explanation Demo video 
+## Extension Demo video 
 
-- [![Watch the Extensions Explanation Video ](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
+[![Watch the Extensions Explanation Video](https://img.youtube.com/vi/y_JZhw-fAp4/0.jpg)](https://www.youtube.com/watch?v=y_JZhw-fAp4)
   
 - Copyright (c) 2026 D.K.C.N Gomes
   Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
