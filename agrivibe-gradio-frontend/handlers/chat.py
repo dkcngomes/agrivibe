@@ -43,7 +43,7 @@ def suggest(turns: list[Turn], event: gr.SelectData):
     return ask(event.value["text"], turns)
 
 # Include time zone 
-def answer(question: str, thread_id: str | None, turns: list[Turn], timezone: str | None):
+def answer(question: str, thread_id: str | None, turns: list[Turn], timezone: str | None = None):
     """Sends the question to POST /chat and fills the chat, the header and the sidebar."""
     thread_id = thread_id or None  # the hidden textbox holds "" for a new conversation
     try:
