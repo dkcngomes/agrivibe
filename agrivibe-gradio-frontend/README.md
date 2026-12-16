@@ -28,7 +28,7 @@ The UI needs no API keys; the backend holds them. `.env` has:
 | --- | --- | --- |
 | `AGRIVIBE_API` | `http://127.0.0.1:8000` | Where the backend runs |
 | `AGRIVIBE_TIMEOUT` | `180` | Seconds to wait for one chat turn. Decision questions can take two minutes |
-| `FARMER_ID`, `FARMER_NAME` | `frm_gampaha_007`, `Domingo` | **Keep these the same as in `agrivibe-be`'s `.env`.** Shown on the page and written to the log, never sent |
+| `FARMER_ID`, `FARMER_NAME` | `frm_gampaha_007`, `Raala` | **Keep these the same as in `agrivibe-be`'s `.env`.** Shown on the page and written to the log, never sent |
 | `GRADIO_SERVER_NAME` | `127.0.0.1` | Read by Gradio itself. Set `0.0.0.0` inside a container |
 
 ### Who the farmer is

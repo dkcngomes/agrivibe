@@ -21,7 +21,7 @@ DEPLOYMENT_VERSION = "0.3.1.2"
 # Who the backend acts for. The backend decides this from the shared .env; this copy, kept in sync by
 # hand, is only for the page and the log. It is never sent: the backend would not accept it anyway.
 FARMER_ID = os.getenv("FARMER_ID", "frm_gampaha_007")
-FARMER_NAME = os.getenv("FARMER_NAME", "Domingo")
+FARMER_NAME = os.getenv("FARMER_NAME", "Raala")
 
 # Shown on the empty chat; a click sends the question. The last three fail or stall on purpose.
 SUGGESTIONS = [
