@@ -48,7 +48,7 @@ def build_orchestrator(
     """
     tools = [
         *pick_tools(fieldsat.tools, "list_fields"),
-        save_requirements,
+        save_requirements, # Extension Case - AskFirst
         *make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, advisory_agent),
     ]
     return create_agent(

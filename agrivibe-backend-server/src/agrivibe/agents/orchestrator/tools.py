@@ -63,7 +63,9 @@ def save_finding(name: str, finding: Finding, runtime: ToolRuntime) -> Command:
         "messages": [ToolMessage(as_text(finding), tool_call_id=runtime.tool_call_id)],
     })
 
-
+# Extension Case - AskFirst
+# Save Farm Data in DB
+# Save requirment in DB 
 @tool(parse_docstring=True)
 async def save_requirements(
     field_id: str, crop: str, problem: str, timeframe: str, runtime: ToolRuntime[FarmerContext, AgriVibeState]
