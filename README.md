@@ -256,4 +256,5 @@ Render service does not remove their data or stop any separately billed plans.
 - Copyright (c) 2026 D.K.C.N Gomes
   Created for [AI Engineer (GenAI 3.0)], [STEMLINK].
   All rights reserved.
-  No permission is granted to reuse or redistribute this work.
+  
+- No permission is granted to reuse or redistribute this work.
