@@ -1,3 +1,5 @@
+<img src="assets/logo/agri_vibe.png" alt="Project Logo" width="200" />
+
 | AgriVibe | An Industrial Grade Multi-agent MCP RAG System |
 | --- | --- |
 | Maintained by | D.K.C.N Gomes |
