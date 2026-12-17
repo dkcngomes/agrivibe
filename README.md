@@ -1,4 +1,4 @@
-<img src="assets/images/logo/agri_vibe.png" alt="Project Logo" width="200" />
+<img src="assets/images/logo/agri_vibe.jpeg" alt="Project Logo" width="200" />
 
 | AgriVibe | An Industrial Grade Multi-agent MCP RAG System |
 | --- | --- |
