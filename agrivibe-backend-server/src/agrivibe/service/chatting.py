@@ -190,11 +190,14 @@ class ChatService:
         if requested_thread_id is not None:
             #  Extension Case - AskFirst - incompleteInfo The thread is retrieved from the threads service,
             #  which checks that it belongs to this farmer. If it doesn't exist, an exception is raised.
+            
             thread = await self.threads.get(user_id, requested_thread_id) 
             # Extension Case - AskFirst - incompleteInfo The history of the thread is extracted from the thread object. If the thread is a dictionary, 
             # the history is accessed via the "history" key. If it's an object, the history is accessed via the history attribute.
             history = thread["history"] if isinstance(thread, dict) else thread.history 
+
         thread_id = requested_thread_id or str(uuid4()) #Check if the chat request has a thread_id, if not create a new one
+
         trace_id, tracer = None, self.tracer 
         if self.observability is not None: 
             trace_id, tracer = self.observability.new_trace()  # setting up the trace_id and tracer for observability if it's enabled       
