@@ -86,7 +86,9 @@ def get_observability() -> Observability | None:
 def get_knowledge_service() -> KnowledgeService:
     """Returns the shared service that indexes and searches PDFs."""
     settings = get_settings()
-    return KnowledgeService(get_vector_store(), settings.chunk_size, settings.chunk_overlap, get_reranker())
+    return KnowledgeService(
+        get_vector_store(), settings.chunk_size, settings.chunk_overlap, get_reranker(), settings.guardrails
+    )
 
 def current_farmer() -> Farmer:
     """Returns the farmer making the request. Every route that needs to know who is asking depends on this.
@@ -113,6 +115,7 @@ def get_answer_service() -> AnswerService:
         checkpointer=InMemorySaver(),
         reranker=get_reranker(),
         middleware=prompt_tracing(settings, "agrivibe-knowledge", KNOWLEDGE_PROMPT),
+        safety_net=settings.guardrails,
     )
     return AnswerService(
         rag_agent, 
@@ -155,6 +158,7 @@ def build_chat_service(
     knowledge_agent = build_fieldoracle_agent(
         model, get_vector_store(), k=settings.search_k, reranker=get_reranker(),
         middleware=prompt_tracing(settings, "agrivibe-knowledge", KNOWLEDGE_PROMPT),
+        safety_net=settings.guardrails,
     )
     
     advisory_agent = build_advisory_agent(
@@ -171,6 +175,8 @@ def build_chat_service(
         advisory_agent,
         checkpointer=checkpointer,
         store=store,
+        safety_net=settings.guardrails,
+        ask_first=settings.guardrails,
         guardrails=[*orchestrator_guardrails(
             settings,
             openai_moderation(settings.openai_api_key.get_secret_value(), settings.moderation_model)
@@ -178,7 +184,9 @@ def build_chat_service(
         ), *prompt_tracing(settings, "agrivibe-orchestrator", fieldsat.prompt(ORCHESTRATOR_PROMPT))],
     )
     tags = [f"guardrails:{'on' if settings.guardrails else 'off'}"]
-    return ChatService(orchestrator, threads, observability=get_observability(), tags=tags)
+    return ChatService(
+        orchestrator, threads, observability=get_observability(), tags=tags, guardrails=settings.guardrails
+    )
 
 
 def get_chat_service(request: Request) -> ChatService:

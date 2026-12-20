@@ -46,9 +46,9 @@ def as_text(finding: Finding) -> str:
     return f"{finding['summary']}\nData: {json.dumps(finding['data'])}"
 
 
-def failed(error: Exception) -> Finding:
+def failed(error: Exception, safety_net: bool = True) -> Finding:
     """The finding for a specialist that raised, so one broken specialist does not end the whole answer."""
-    safe_error = redact_personal_data(str(error)) # Extension Case - SafetyNet - PIIFilter
+    safe_error = redact_personal_data(str(error), enabled=safety_net) # Extension Case - SafetyNet - PIIFilter
     return Finding(summary=f"This agent failed and returned nothing ({safe_error}).", data={})
 
 
@@ -89,7 +89,10 @@ async def save_requirements(
     })
 
 
-def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, advisory_agent) -> list[BaseTool]:
+def make_specialist_tools(
+    weather_agent, farm_context_agent, knowledge_agent, advisory_agent,
+    safety_net: bool = True, ask_first: bool = True,
+) -> list[BaseTool]:
     """Wraps each specialist agent as a tool for the orchestrator.
 
     The docstrings below are what the orchestrator reads when it decides whom to call.
@@ -108,9 +111,14 @@ def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, ad
 # MCP
     async def ask_fieldsat_agent(agent, name: str, task: str, runtime: ToolRuntime[FarmerContext, AgriVibeState]):
         """Runs the Weather or Farm Context Agent on the saved field and saves its report as a finding."""
-        requirements = runtime.state.get("requirements")
+        requirements = runtime.state.get("requirements") if ask_first else None
         if not requirements:
-            finding = Finding(summary="No field is saved yet. Call save_requirements first.", data={})
+            summary = (
+                "No field is saved yet. Call save_requirements first."
+                if ask_first
+                else "No field requirements are available for this request."
+            )
+            finding = Finding(summary=summary, data={})
             return save_finding(name, finding, runtime)
         try:
             result = await agent.ainvoke(
@@ -120,8 +128,8 @@ def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, ad
             report = result["structured_response"]  # a FieldReport
             finding = Finding(summary=report.summary, data=report.data or {})
         except Exception as error:  # noqa: BLE001 - preserve agent-level recovery while sanitizing the error
-            logger.error("%s failed: %s", agent.name, redact_personal_data(str(error))) # Extension Case - SafetyNet - PIIFilter
-            finding = failed(error)
+            logger.error("%s failed: %s", agent.name, redact_personal_data(str(error), enabled=safety_net)) # Extension Case - SafetyNet - PIIFilter
+            finding = failed(error, safety_net=safety_net)
         return save_finding(name, finding, runtime)
 
 # SPECIALISTS 01
@@ -163,7 +171,7 @@ def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, ad
             question: A complete question that makes sense on its own, for example "When is the first
                 top dressing due for Bg 300 sown on 2 October 2026?"
         """
-        task = brief(question, runtime.state.get("requirements"))
+        task = brief(question, runtime.state.get("requirements") if ask_first else None)
         try:
             result = await knowledge_agent.ainvoke({"messages": [{"role": "user", "content": task}]})
             answer = result["structured_response"]  # a CitedAnswer
@@ -177,8 +185,8 @@ def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, ad
                 sources=cited_sources(result["messages"], citations),
             )
         except Exception as error:  # noqa: BLE001 - preserve agent-level recovery while sanitizing the error
-            logger.error("%s failed: %s", knowledge_agent.name, redact_personal_data(str(error))) # Extension Case - SafetyNet - PIIFilter
-            finding = failed(error)
+            logger.error("%s failed: %s", knowledge_agent.name, redact_personal_data(str(error), enabled=safety_net)) # Extension Case - SafetyNet - PIIFilter
+            finding = failed(error, safety_net=safety_net)
         return save_finding("knowledge", finding, runtime)
     
 # Final recommendation composer
@@ -199,13 +207,13 @@ def make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, ad
         evidence = "\n\n".join(f"{name}:\n{as_text(finding)}" for name, finding in findings.items())
         task = brief(
             f"Decision to make: {decision}\n\nEvidence:\n{evidence or 'None. No specialist was asked.'}",
-            runtime.state.get("requirements"),
+            runtime.state.get("requirements") if ask_first else None,
         )
         try:
             result = await advisory_agent.ainvoke({"messages": [{"role": "user", "content": task}]})
             return result["messages"][-1].text
         except Exception as error:  # noqa: BLE001 - preserve agent-level recovery while sanitizing the error
-            logger.error("%s failed: %s", advisory_agent.name, redact_personal_data(str(error))) # Extension Case - SafetyNet - PIIFilter
-            return failed(error)["summary"]
+            logger.error("%s failed: %s", advisory_agent.name, redact_personal_data(str(error), enabled=safety_net)) # Extension Case - SafetyNet - PIIFilter
+            return failed(error, safety_net=safety_net)["summary"]
 
     return [ask_weather_agent, ask_farm_context_agent, ask_knowledge_agent, ask_advisory_agent]

@@ -22,6 +22,7 @@ def build_fieldoracle_agent(
     checkpointer: Checkpointer = None,
     reranker: Reranker | None = None,
     middleware=(),
+    safety_net: bool = True,
 ):
     """Builds the RAG agent: a search tool plus a cited, structured answer.
 
@@ -39,7 +40,7 @@ def build_fieldoracle_agent(
     """
     return create_agent(
         model,
-        tools=[make_search_tool(vector_store, k, reranker)],
+        tools=[make_search_tool(vector_store, k, reranker, safety_net=safety_net)],
         system_prompt=SYSTEM_PROMPT,
         response_format=CitedAnswer,
         middleware=list(middleware),

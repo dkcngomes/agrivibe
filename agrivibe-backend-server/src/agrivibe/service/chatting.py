@@ -152,7 +152,8 @@ class ChatService:
             threads: ThreadService,
             tracer: BaseCallbackHandler | None = None,
             observability: Observability | None = None,
-            tags: list[str] | None = None):
+            tags: list[str] | None = None,
+            guardrails: bool = True):
         """Initializes the service.
 
         Args:
@@ -165,6 +166,7 @@ class ChatService:
         self.tracer = tracer
         self.observability = observability
         self.tags = tags or []
+        self.guardrails = guardrails
         # Extension Case - AskFirst - incompleteInfo
         # The following line attempts to get a store from the orchestrator, if it has one. 
         # This is used to retrieve saved farmer data when needed.
@@ -202,25 +204,25 @@ class ChatService:
         if self.observability is not None: 
             trace_id, tracer = self.observability.new_trace()  # setting up the trace_id and tracer for observability if it's enabled       
         started_at, started = datetime.now(UTC), time.monotonic()
-        events = start_recording()  # guardrails and tool errors append here during the run
+        events = start_recording(redact_personal_data_enabled=self.guardrails)  # guardrails and tool errors append here during the run
 
-        safe_message = redact_personal_data(message)  # Extension Case - SafetyNet - PIIFilter
+        safe_message = redact_personal_data(message, enabled=self.guardrails)  # Extension Case - SafetyNet - PIIFilter
         # Extension Case - SafetyNet - PIIFilter The message recorded in the turn is the redacted version, 
         # so that personal data is not stored in the database.
         message_for_turn = safe_message 
 
         # Append guardrail events if personal data was redacted from the farmer's input
-        if PHONE.search(message):
+        if self.guardrails and PHONE.search(message):
             record("phone_redacted", "Redacted a mobile number from farmer input")
-        if NIC.search(message):
+        if self.guardrails and NIC.search(message):
             record("nic_redacted", "Redacted a NIC from farmer input")
 
         # Extension Case - AskFirst - incompleteInfo 
         # The pending clarification state is retrieved from the last turn of the thread, if it exists.
-        pending = history[-1].clarification if history else None
+        pending = history[-1].clarification if self.guardrails and history else None
         intent = safe_message
-        field = extract_field(safe_message)
-        problem = extract_problem(safe_message)
+        field = extract_field(safe_message) if self.guardrails else None
+        problem = extract_problem(safe_message) if self.guardrails else None
         questions_asked = 0
         if pending is not None:
             intent = pending.intent
@@ -231,12 +233,12 @@ class ChatService:
             else:
                 problem = clarification_detail(safe_message)
         # get saved field from store if the message is a decision question and no field is provided        
-        elif is_decision_question(safe_message):
+        elif self.guardrails and is_decision_question(safe_message):
             saved = await self.store.aget(("farmers", user_id), "farm") if self.store is not None else None
             if saved is not None:
                 field = field or saved.value["field_id"]
         # if a decision question is asked and either the field or problem is missing, ask for clarification
-        if pending is not None or is_decision_question(safe_message):
+        if self.guardrails and (pending is not None or is_decision_question(safe_message)):
             if not field or not problem:
                 if questions_asked < MAX_CLARIFICATION_QUESTIONS:
                     question = clarification_question(field, problem)
@@ -309,11 +311,11 @@ class ChatService:
         )
 
         raw_answer = result["messages"][-1].text # The orchestrator's last message is the answer to the farmer's question. It may contain personal data that needs to be redacted before returning it to the farmer.
-        answer = redact_personal_data(raw_answer) # Extension Case - SafetyNet - PIIFilter
+        answer = redact_personal_data(raw_answer, enabled=self.guardrails) # Extension Case - SafetyNet - PIIFilter
         
         if answer != raw_answer:
             record("personal_data_redacted", "Redacted personal data from assistant output")
-        findings = redact_personal_data(result["findings"])
+        findings = redact_personal_data(result["findings"], enabled=self.guardrails)
         if self.observability is not None and trace_id is not None:
             self.observability.record_events(trace_id, events)
 
@@ -324,7 +326,7 @@ class ChatService:
             tools_called=tools_called(current_turn(result["messages"])),
             # The requirements are the specialists' requests for information from the farmer. 
             # They are recorded in the trace, but not returned to the farmer.
-            requirements=redact_personal_data(result.get("requirements")), 
+            requirements=redact_personal_data(result.get("requirements"), enabled=self.guardrails),
             clarification=None, #Extension Case - AskFirst - The clarification state is cleared after the turn is completed, so that the next turn starts fresh.
             findings=findings,
             started_at=started_at,

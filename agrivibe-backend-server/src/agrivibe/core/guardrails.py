@@ -62,18 +62,20 @@ WITHHELD = (
 # Guardrail events for the current chat turn. A list in a ContextVar: LangGraph runs nodes in tasks that copy the
 # context, so they all append to the same list object.
 _events: ContextVar[list[tuple[str, str]] | None] = ContextVar("guardrail_events", default=None)
+_redact_events: ContextVar[bool] = ContextVar("redact_guardrail_events", default=True)
 
 
-def start_recording() -> list[tuple[str, str]]:
+def start_recording(redact_personal_data_enabled: bool = True) -> list[tuple[str, str]]:
     """Starts collecting guardrail events for one chat turn and returns the list they go into."""
     events: list[tuple[str, str]] = []
     _events.set(events)
+    _redact_events.set(redact_personal_data_enabled)
     return events
 
 # Extension Case - SafetyNet - PIIFilter
 def record(name: str, detail: str) -> None:
     """Notes that a guardrail fired (or a tool failed). Logged always; kept for the trace when recording."""
-    safe_detail = redact_personal_data(detail) # Extension Case - SafetyNet - PIIFilter 
+    safe_detail = redact_personal_data(detail, enabled=_redact_events.get()) # Extension Case - SafetyNet - PIIFilter
     logger.info("guardrail %s: %s", name, safe_detail)
     events = _events.get()
     if events is not None:
@@ -85,8 +87,10 @@ def record(name: str, detail: str) -> None:
 # @redact_personal_data is a recursive function: 
 # it calls itself to sanitize values nested inside dictionaries, lists, and tuples.
 # Extension Case - SafetyNet - PIIFilter
-def redact_personal_data(value: Any) -> Any:
+def redact_personal_data(value: Any, enabled: bool = True) -> Any:
     """Recursively redact Sri Lankan mobile numbers and NICs in supported values."""
+    if not enabled:
+        return value
     if isinstance(value, str):
         value_without_nic = NIC.sub("[REDACTED_NIC]", value)
         return PHONE.sub("[REDACTED_PHONE]", value_without_nic)

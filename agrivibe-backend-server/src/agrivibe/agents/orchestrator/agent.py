@@ -25,6 +25,8 @@ def build_orchestrator(
     checkpointer: Checkpointer = None,
     store: BaseStore | None = None,
     guardrails=(),
+    safety_net: bool = True,
+    ask_first: bool = True,
 ):
     """Builds the orchestrator: the one agent the farmer talks to.
 
@@ -46,16 +48,27 @@ def build_orchestrator(
     Returns:
         A compiled agent graph. Run it with `ainvoke`, a `thread_id` and a `FarmerContext`.
     """
-    tools = [
-        *pick_tools(fieldsat.tools, "list_fields"),
-        save_requirements, # Extension Case - AskFirst
-        *make_specialist_tools(weather_agent, farm_context_agent, knowledge_agent, advisory_agent),
-    ]
+    tools = [*pick_tools(fieldsat.tools, "list_fields")]
+    if ask_first:
+        tools.append(save_requirements)
+    tools.extend(make_specialist_tools(
+        weather_agent, farm_context_agent, knowledge_agent, advisory_agent,
+        safety_net=safety_net, ask_first=ask_first,
+    ))
+    system_prompt = SYSTEM_PROMPT
+    if not ask_first:
+        system_prompt = system_prompt.replace(
+            "For field-specific requests, call save_requirements with the field, crop, problem and time frame, "
+            "and call it again when any of them changes. The specialists read the requirements from there, "
+            "so a task only needs to say what you want.",
+            "For field-specific requests, include the field, crop, problem and time frame in the task you give "
+            "the specialist.",
+        )
     return create_agent(
         model,
         tools=tools,
-        system_prompt=fieldsat.prompt(SYSTEM_PROMPT),
-        middleware=[*guardrails, remember_the_farm],
+        system_prompt=fieldsat.prompt(system_prompt),
+        middleware=[*guardrails, *([remember_the_farm] if ask_first else [])],
         state_schema=AgriVibeState,
         context_schema=FarmerContext,
         checkpointer=checkpointer,

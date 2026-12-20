@@ -62,7 +62,8 @@ class KnowledgeService:
     """Indexes PDFs into the vector store and searches them."""
 
     def __init__(
-        self, vector_store: VectorStore, chunk_size: int, chunk_overlap: int, reranker: Reranker | None = None
+        self, vector_store: VectorStore, chunk_size: int, chunk_overlap: int, reranker: Reranker | None = None,
+        guardrails: bool = True,
     ):
         """Initializes the service.
 
@@ -74,6 +75,7 @@ class KnowledgeService:
         """
         self.vector_store = vector_store
         self.reranker = reranker
+        self.guardrails = guardrails
         self.splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size, chunk_overlap=chunk_overlap, add_start_index=True
         )
@@ -126,7 +128,7 @@ class KnowledgeService:
                 category=doc.metadata["category"],
                 # Redact personal data from the chunk text before returning it to the farmer. 
                 # The chunk text may contain personal data that was in the PDF, should not be returned to the farmer.
-                text=redact_personal_data(doc.page_content), 
+                text=redact_personal_data(doc.page_content, enabled=self.guardrails),
                 score=score,
                 rerank_score=doc.metadata.get("rerank_score"),
             )

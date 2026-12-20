@@ -16,7 +16,7 @@ from agrivibe.core.reranker import Reranker
 from agrivibe.db.vectorstore import Category, search_chunks
 
 
-def format_passages(docs: list[Document]) -> str:
+def format_passages(docs: list[Document], safety_net: bool = True) -> str:
     """Formats retrieved chunks as text for the model to read.
 
     Args:
@@ -34,8 +34,12 @@ def format_passages(docs: list[Document]) -> str:
         header = f"[{doc.id}] {meta['source']}, page {meta['page']}"
         # A passage is untrusted data. Remove instruction-like lines before it reaches a model,
         # and keep the artifact in sync so citations cannot expose the removed text later.
-        clean_text = strip_instruction_lines(doc.page_content, f"FieldOracle {doc.id or meta['source']}") # Extension Case - SafetyNet - promptOverrideGuard
-        clean_text = redact_personal_data(clean_text)  # Extension Case - SafetyNet - PIIFilter
+        clean_text = (
+            strip_instruction_lines(doc.page_content, f"FieldOracle {doc.id or meta['source']}")
+            if safety_net
+            else doc.page_content
+        ) # Extension Case - SafetyNet - promptOverrideGuard
+        clean_text = redact_personal_data(clean_text, enabled=safety_net)  # Extension Case - SafetyNet - PIIFilter
         if clean_text != doc.page_content:
             doc.page_content = clean_text
         blocks.append(header + "\n" + clean_text)
@@ -74,7 +78,9 @@ def cited_sources(messages: list[BaseMessage], citations: list[str]) -> list[dic
     ]
 
 
-def make_search_tool(vector_store: VectorStore, k: int, reranker: Reranker | None = None) -> BaseTool:
+def make_search_tool(
+    vector_store: VectorStore, k: int, reranker: Reranker | None = None, safety_net: bool = True
+) -> BaseTool:
     """Wraps the vector store search as a tool the agent can call.
 
     Args:
@@ -99,11 +105,11 @@ def make_search_tool(vector_store: VectorStore, k: int, reranker: Reranker | Non
             The passages as text for the model, and the documents themselves as the artifact.
         """
         docs = [
-            doc.model_copy(update={"page_content": redact_personal_data(doc.page_content)}) # Extension Case - SafetyNet - PIIFilter
+            doc.model_copy(update={"page_content": redact_personal_data(doc.page_content, enabled=safety_net)}) # Extension Case - SafetyNet - PIIFilter
             for doc, _score in search_chunks(vector_store, query, k, category, reranker)
         ]
         # The model reads the text. The documents ride along as the artifact, in reranked
         # order, so the service can return the cited passages without searching again.
-        return format_passages(docs), docs
+        return format_passages(docs, safety_net=safety_net), docs
 
     return search_knowledge
