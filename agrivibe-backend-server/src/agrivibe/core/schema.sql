@@ -40,6 +40,17 @@ CREATE TABLE IF NOT EXISTS turns (
     UNIQUE (thread_id, position)              -- also the index that reads a thread's turns in order
 );
 
+-- Prompt override attempts are kept separately from the turn's compact guardrails array.
+CREATE TABLE IF NOT EXISTS prompt_override_events (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    turn_id     bigint NOT NULL REFERENCES turns (id) ON DELETE CASCADE,
+    name        text NOT NULL,
+    detail      text NOT NULL,
+    recorded_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS prompt_override_events_by_turn ON prompt_override_events (turn_id);
+
 -- Create store table 
 -- this table is handled by langraph
 

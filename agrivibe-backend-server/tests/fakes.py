@@ -23,7 +23,7 @@ class FakeThreadService:
         self._farmers = set()
         self.checkpointer = checkpointer
 
-    async def record_turn(self, farmer_id, thread_id, turn):
+    async def record_turn(self, farmer_id, thread_id, turn, guardrail_events=None):
         self.turns.append((farmer_id, thread_id, turn))
         thread = self._threads.get(thread_id)
         if thread is None:

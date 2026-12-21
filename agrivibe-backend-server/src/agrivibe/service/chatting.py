@@ -266,7 +266,7 @@ class ChatService:
                     )
                     # Extension Case - AskFirst - incompleteInfo The turn is recorded in the threads service, 
                     # which checks that the thread belongs to this farmer.
-                    await self.threads.record_turn(user_id, thread_id, turn)
+                    await self.threads.record_turn(user_id, thread_id, turn, events)
                     if self.observability is not None and trace_id is not None:
                         self.observability.record_events(trace_id, events)
                     return ChatResponse(**turn.model_dump(), thread_id=thread_id)
@@ -290,7 +290,7 @@ class ChatService:
                     started_at=started_at,
                     seconds=round(time.monotonic() - started, 1),
                 )
-                await self.threads.record_turn(user_id, thread_id, turn)
+                await self.threads.record_turn(user_id, thread_id, turn, events)
                 return ChatResponse(**turn.model_dump(), thread_id=thread_id)
             
             # Extension Case - AskFirst - incompleteInfo If the pending clarification state is not None,
@@ -333,6 +333,6 @@ class ChatService:
             seconds=round(time.monotonic() - started, 1),
         )
         # Record the turn in Postgres, which checks that the thread belongs to this farmer.
-        await self.threads.record_turn(user_id, thread_id, turn)
+        await self.threads.record_turn(user_id, thread_id, turn, events)
         
         return ChatResponse(**turn.model_dump(), thread_id=thread_id)

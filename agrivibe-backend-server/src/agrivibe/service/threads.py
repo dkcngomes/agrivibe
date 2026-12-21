@@ -121,7 +121,13 @@ class ThreadService:
         )
         return Thread(**summary.model_dump(), history=[Turn(**row) for row in rows])
 
-    async def record_turn(self, farmer_id: str, thread_id: str, turn: Turn) -> None:
+    async def record_turn(
+        self,
+        farmer_id: str,
+        thread_id: str,
+        turn: Turn,
+        guardrail_events: list[tuple[str, str]] | None = None,
+    ) -> None:
         """Saves one turn, creating its thread on the first one.
 
         Both inserts run in one transaction: the turn and its thread are saved together or not at
@@ -147,13 +153,14 @@ class ThreadService:
             #INSERT INTO turns
             # Extension Case - AskFirst - incompleteInfo 
             # Add status and clarification to the turn record, so that the farmer can see what information is still needed.
-            await conn.execute(
+            turn_cursor = await conn.execute(
                 """INSERT INTO turns (thread_id, position, message, answer, status, guardrails, tools_called,
                                       requirements, clarification, findings, started_at, seconds)
                    SELECT %(thread)s, coalesce(max(position) + 1, 0), %(message)s, %(answer)s, %(status)s,
                           %(guardrails)s, %(tools)s, %(requirements)s, %(clarification)s, %(findings)s,
                           %(started_at)s, %(seconds)s
-                   FROM turns WHERE thread_id = %(thread)s""",
+                   FROM turns WHERE thread_id = %(thread)s
+                   RETURNING id""",
                 {
                     "thread": key,
                     "message": turn.message,
@@ -168,6 +175,14 @@ class ThreadService:
                     "seconds": turn.seconds,
                 },
             )
+            turn_id = (await turn_cursor.fetchone())["id"]
+            for name, detail in guardrail_events or []:
+                if name != "prompt_override":
+                    continue
+                await conn.execute(
+                    "INSERT INTO prompt_override_events (turn_id, name, detail) VALUES (%s, %s, %s)",
+                    (turn_id, name, detail),
+                )
 
     async def delete(self, farmer_id: str, thread_id: str) -> None:
         """Deletes one of the farmer's conversations: the thread, its turns (by cascade) and the orchestrator's state.
