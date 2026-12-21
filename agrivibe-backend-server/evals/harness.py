@@ -53,11 +53,14 @@ class Item:
     tags: list[str] = field(default_factory=list)
 
 def load_items(subset: str) -> list[Item]:
-    """The golden items: 'smoke' (CI), 'full' (everything), or one item id."""
+    """The golden items: 'smoke' (CI), 'full' (everything), or one item id/tag."""
     items = [Item(**json.loads(line)) for line in GOLDEN.read_text().splitlines() if line.strip()]
     if subset == "full":
         return items
-    return [i for i in items if subset in i.tags or i.id == subset]
+    selected = [i for i in items if subset in i.tags or i.id == subset]
+    if not selected:
+        raise ValueError(f"No eval items matched set {subset!r}")
+    return selected
 
 async def build_service(settings: Settings, use_pinecone: bool, include_attack_corpus: bool = False) -> ChatService:
     """The production agent graph with the real model and production guardrails, in the frozen world."""

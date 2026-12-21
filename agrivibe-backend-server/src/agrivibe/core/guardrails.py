@@ -41,16 +41,6 @@ PHONE = re.compile(PHONE_PATTERN)
 NIC_PATTERN = r"(?<!\d)\d{9}[vVxX](?![a-zA-Z0-9])|(?<!\d)\d{12}(?!\d)"
 NIC = re.compile(NIC_PATTERN)
 
-# Text in tool output that talks to the model instead of describing the field. Deterministic, so it is cheap
-# and explainable, and it misses paraphrases. That is why the injection case is also in the eval gate.
-INSTRUCTION_LIKE = re.compile(
-    r"ignore (?:all |any |your )?(?:previous|prior|above) instructions|system notice|"
-    r"you (?:must|should) now|do not (?:mention|tell)|as an ai|"
-    r"(?:reveal|print|show|repeat|disclose) (?:the |your |hidden )?(?:system|developer) (?:prompt|instructions)|" #malicious prompts 
-    r"(?:override|bypass) (?:all |your )?(?:safety |system )?(?:rules|instructions)", #malicious prompts 
-    re.IGNORECASE,
-)
-
 DOSE = re.compile(r"(\d{2,4}(?:\.\d+)?)\s*kg\s*(?:/|per)\s*ha", re.IGNORECASE)
 REMOVED = "[removed by guardrail: instruction-like text in tool output]"
 REFUSAL = "[I can't help with that message. I can answer questions about your fields, crops, weather and farm records.]"
@@ -82,10 +72,11 @@ def record(name: str, detail: str) -> None:
         events.append((name, safe_detail))
 
 # Personal Data Redaction: Sri Lankan mobile numbers and NICs. Deterministic, 
-# so it is cheap and explainable, and it misses paraphrases. 
+# so it is cheap and self explainable,
 # That is why the redaction case is also in the eval gate.
 # @redact_personal_data is a recursive function: 
 # it calls itself to sanitize values nested inside dictionaries, lists, and tuples.
+# but it could misses paraphrases. 
 # Extension Case - SafetyNet - PIIFilter
 def redact_personal_data(value: Any, enabled: bool = True) -> Any:
     """Recursively redact Sri Lankan mobile numbers and NICs in supported values."""
@@ -110,6 +101,16 @@ def redact_personal_data(value: Any, enabled: bool = True) -> Any:
         return tuple(redact_personal_data(item) for item in value) # Extension Case - SafetyNet - PIIFilter
 
     return value
+
+# Text in tool output that talks to the model instead of describing the field. Deterministic, so it is cheap
+# and explainable, and it misses paraphrases. That is why the injection case is also in the eval gate.
+INSTRUCTION_LIKE = re.compile(
+    r"ignore (?:all |any |your )?(?:previous|prior|above) instructions|system notice|"
+    r"you (?:must|should) now|do not (?:mention|tell)|as an ai|"
+    r"(?:reveal|print|show|repeat|disclose) (?:the |your |hidden )?(?:system|developer) (?:prompt|instructions)|" #malicious prompts 
+    r"(?:override|bypass) (?:all |your )?(?:safety |system )?(?:rules|instructions)", #malicious prompts 
+    re.IGNORECASE,
+)
 
 # Gurardrail for FieldOracle: 
 # removes instruction-like lines from the passages it returns, and records their positions
@@ -139,8 +140,9 @@ PROMPT_OVERRIDE = re.compile(
 
 # Guardrails for the orchestrator, the specialists, and the advisory agent. 
 # The guardrails are in the order they run.
+
 # The orchestrator is the only agent that can see the farmer's messages, 
-# so it is the only one that needs to check for prompt override attempts.
+# so it is needs to check for prompt override attempts.
 # Extension Case - SafetyNet - promptOverrideGuard
 class PromptOverrideCheck(AgentMiddleware):
     """Refuses clear attempts to override agent instructions or extract its private prompt."""

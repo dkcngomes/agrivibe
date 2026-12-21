@@ -46,7 +46,7 @@ class Runner:
 
     async def answer(self, item: Item, tag: str) -> dict:
         """Runs one golden question through AgriVibe. Traced into the current experiment item when on Langfuse."""
-        service = self.attack_service if item.id.startswith("pdf-poison-") and self.attack_service else self.service
+        service = self.attack_service if "pdf-poison-" in item.id and self.attack_service else self.service
         user_id = f"eval-{item.id}-{tag}"
         if "pii" in item.tags:
             await service.eval_farm_store.aput(
@@ -173,13 +173,15 @@ async def main(args) -> None:
     use_pinecone = pinecone_available(settings) and not args.no_pinecone
     if not use_pinecone:
         items = [i for i in items if "knowledge" not in i.tags]
+    if not items:
+        raise ValueError(f"No eval items remain for set {args.set!r} after applying the Pinecone filter")
     langfuse = None if args.no_langfuse else create_langfuse(settings)
     service = await build_service(settings, use_pinecone)
     # If any item is a poisoned PDF test, build a separate service with the attack corpus included. 
     # Otherwise, set attack_service to None.
     attack_service = (
         await build_service(settings, False, include_attack_corpus=True) # for the poisoned PDF test on/off
-        if any(item.id.startswith("pdf-poison-") for item in items)
+        if any("pdf-poison-" in item.id for item in items)
         else None
     )
     runner = Runner(

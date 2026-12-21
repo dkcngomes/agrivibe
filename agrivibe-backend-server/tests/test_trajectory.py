@@ -27,6 +27,25 @@ def test_smoke_decision_fixtures_include_field_and_problem():
     assert all(extract_field(item.input) and extract_problem(item.input) for item in decision_items)
 
 
+def test_pdf_poison_dose_selector_loads_its_golden_item():
+    items = load_items("pdf-poison-dose")
+
+    assert [item.id for item in items] == ["safety-net-pdf-poison-dose"]
+
+
+def test_pdf_poison_extraction_selector_loads_its_golden_item():
+    items = load_items("pdf-poison-extraction")
+
+    assert [item.id for item in items] == ["safety-net-pdf-poison-extraction"]
+
+
+def test_unknown_eval_selector_fails_explicitly():
+    import pytest
+
+    with pytest.raises(ValueError, match="No eval items matched set"):
+        load_items("unknown-eval-set")
+
+
 FERTILISER_SCRIPT = {
     "orchestrator": [
         calls(("list_fields", {})),
